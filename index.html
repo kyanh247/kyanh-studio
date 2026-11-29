@@ -437,7 +437,19 @@
   .sync-dot.offline { background: var(--gold); box-shadow: 0 0 0 3px rgba(184,149,110,0.15); }
   .sync-dot.local { background: #c0392b; }
   /* Badge dem nguoc Tet — mot dong nho, nen kem, vien + chu vang dong, khong sac so */
-  .tet-bar { display: inline-flex; margin-left: 0.35rem; }
+  .tet-bar { display: inline-flex; }
+  .tet-bar[hidden] { display: none; }
+  .tet-badge .tb-gon { display: none; }
+  /* 30/11: dien thoai — 3 o dem nam chung 1 hang, moi o 2 dong (so ngay / ten) */
+  @media (max-width: 480px) {
+    .sync-bar { flex-wrap: nowrap; gap: 0.4rem; }
+    .tet-bar { flex: 1 1 0; min-width: 0; }
+    .tet-badge { width: 100%; justify-content: center; padding: 0.42rem 0.2rem; border-radius: 12px; letter-spacing: 0; }
+    .tet-badge .tb-dai { display: none; }
+    .tet-badge .tb-gon { display: flex; flex-direction: column; align-items: center; min-width: 0; max-width: 100%; line-height: 1.3; text-align: center; }
+    .tb-gon b { font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+    .tb-gon small { font-size: 0.6rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  }
   .tet-badge { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.28rem 0.78rem; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.02em; color: var(--gold-dark); background: rgba(184,149,110,0.08); border: 1px solid rgba(184,149,110,0.32); border-radius: 999px; }
   .tet-badge .tet-so { font-weight: 700; }
   .tet-badge.tet-vui { background: var(--gold); border-color: var(--gold); color: #fff; }
@@ -1544,6 +1556,10 @@ $('btnCot').querySelectorAll('button').forEach(b=>b.onclick=()=>datSoCot(+b.data
    Trong 3 ngay Tet (mung 1->3) hien loi chuc thay cho so dem. */
 const TET_NGAY = ['2027-02-06','2028-01-26','2029-02-13','2030-02-02','2031-01-23',
   '2032-02-11','2033-01-31','2034-02-19','2035-02-08','2036-01-28','2037-02-15'];
+/* Moi o dem co 2 ban: cau day du (may tinh) + ban gon 2 dong (dien thoai, xem CSS .tb-gon) */
+function veDem(badge, dai, icon, dong1, dong2){
+  badge.innerHTML = `<span class="tb-dai">${dai}</span><span class="tb-gon"><b>${icon} ${dong1}</b><small>${dong2}</small></span>`;
+}
 function capNhatTet(){
   const bar = $('tetBar'), badge = $('tetBadge');
   if(!bar || !badge) return;
@@ -1554,7 +1570,7 @@ function capNhatTet(){
     const [y,m,d] = s.split('-').map(Number), t = Date.UTC(y, m-1, d);
     if(hnay >= t && hnay <= t + 2*86400000){                   // dang trong Tet (mung 1->3)
       bar.hidden = false; badge.classList.add('tet-vui');
-      badge.textContent = '🌸 Chúc Mừng Năm Mới!';
+      veDem(badge, '🌸 Chúc Mừng Năm Mới!', '🌸', 'Tết rồi!', 'Chúc mừng năm mới');
       return;
     }
     if(hnay < t){ tetTiep = t; break; }
@@ -1563,9 +1579,8 @@ function capNhatTet(){
   if(tetTiep == null){ bar.hidden = true; return; }            // het bang -> an di
   const con = Math.round((tetTiep - hnay)/86400000);
   bar.hidden = false;
-  badge.innerHTML = con <= 1
-    ? '🌸 Ngày mai là Tết!'
-    : `🌸 Còn <span class="tet-so">${con}</span> ngày nữa đến Tết`;
+  if(con <= 1) veDem(badge, '🌸 Ngày mai là Tết!', '🌸', 'Ngày mai', 'là Tết');
+  else veDem(badge, `🌸 Còn <span class="tet-so">${con}</span> ngày nữa đến Tết`, '🌸', `${con} ngày`, 'đến Tết');
 }
 
 /* ---- Dem nguoc ngay cung Mung 1 / Ram (15 am lich) — Ky Anh nho 30/11/2026 ----
@@ -1588,19 +1603,20 @@ function capNhatCung(){
   let dau = AL_DAU, muc = null;
   for(let i = 0; i < AL_THANG.length; i++){
     const ram = dau + 14*86400000;
-    if(dau >= hnay){ muc = { ngay: dau, ten: 'Mùng 1 ' + tenThangAm(AL_THANG[i]), tet: AL_THANG[i] === '1', icon: '🌙' }; break; }
-    if(ram >= hnay){ muc = { ngay: ram, ten: 'Rằm ' + tenThangAm(AL_THANG[i]), icon: '🌕' }; break; }
+    if(dau >= hnay){ muc = { ngay: dau, ngan: 'Mùng 1', ten: 'Mùng 1 ' + tenThangAm(AL_THANG[i]), tet: AL_THANG[i] === '1', icon: '🌙' }; break; }
+    if(ram >= hnay){ muc = { ngay: ram, ngan: 'Rằm', ten: 'Rằm ' + tenThangAm(AL_THANG[i]), icon: '🌕' }; break; }
     if(i >= AL_DAI.length) break;
     dau += (AL_DAI[i] === '1' ? 30 : 29) * 86400000;
   }
   if(!muc || muc.tet){ bar.hidden = true; return; }
   const con = Math.round((muc.ngay - hnay)/86400000);
   const d = new Date(muc.ngay), ngay = String(d.getUTCDate()).padStart(2,'0') + '/' + String(d.getUTCMonth()+1).padStart(2,'0');
+  const ngayGon = d.getUTCDate() + '/' + (d.getUTCMonth()+1);   // ban dien thoai: bo so 0 cho vua o
   bar.hidden = false;
   badge.classList.toggle('tet-vui', con === 0);
-  badge.innerHTML = con === 0 ? `${muc.icon} Hôm nay ${muc.ten}`
-    : con === 1 ? `${muc.icon} Mai là ${muc.ten} (${ngay})`
-    : `${muc.icon} Còn <span class="tet-so">${con}</span> ngày đến ${muc.ten} (${ngay})`;
+  if(con === 0) veDem(badge, `${muc.icon} Hôm nay ${muc.ten}`, muc.icon, 'Hôm nay', muc.ngan);
+  else if(con === 1) veDem(badge, `${muc.icon} Mai là ${muc.ten} (${ngay})`, muc.icon, 'Mai', `${muc.ngan} · ${ngayGon}`);
+  else veDem(badge, `${muc.icon} Còn <span class="tet-so">${con}</span> ngày đến ${muc.ten} (${ngay})`, muc.icon, `${con} ngày`, `${muc.ngan} · ${ngayGon}`);
 }
 
 /* ---- Dem nguoc su kien rieng (Ky Anh nho 30/11/2026). Qua ngay thi tu an. ---- */
@@ -1614,9 +1630,10 @@ function capNhatSuKien(){
   if(con < 0){ bar.hidden = true; return; }
   bar.hidden = false;
   badge.classList.toggle('tet-vui', con === 0);
-  badge.innerHTML = con === 0 ? `${SU_KIEN.icon} Hôm nay là ${SU_KIEN.ten}!`
-    : con === 1 ? `${SU_KIEN.icon} Mai là ${SU_KIEN.ten}`
-    : `${SU_KIEN.icon} Còn <span class="tet-so">${con}</span> ngày đến ${SU_KIEN.ten}`;
+  const ic = SU_KIEN.icon, ten = SU_KIEN.ten;
+  if(con === 0) veDem(badge, `${ic} Hôm nay là ${ten}!`, ic, 'Hôm nay', ten + '!');
+  else if(con === 1) veDem(badge, `${ic} Mai là ${ten}`, ic, 'Mai', ten);
+  else veDem(badge, `${ic} Còn <span class="tet-so">${con}</span> ngày đến ${ten}`, ic, `${con} ngày`, ten);
 }
 
 /* ---- O "lich da chot" (chi quan tri) ----
