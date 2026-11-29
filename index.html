@@ -3118,12 +3118,12 @@ window.addEventListener('scroll', ()=>{ tkMeo.hidden=true; }, { passive:true });
 /* ================= Link Concept ================= */
 /* Dang concept — dung chung danh sach voi tab Bang Gia ben Reply */
 const LC_DANG = [
-  { id:'conceptual', nhan:'Conceptual - Ảnh Cá Nhân' },
-  { id:'portrait',   nhan:'Portrait - Ảnh Chân Dung' },
-  { id:'maternity',  nhan:'Maternity - Ảnh bầu' },
-  { id:'birthday',   nhan:'Birthday - Ảnh Sinh Nhật' },
-  { id:'couple',     nhan:'Couple - Ảnh Cặp Đôi' },
-  { id:'holiday',    nhan:'Holiday - Ảnh Tết' },
+  { id:'conceptual', nhan:'Conceptual - Ảnh Cá Nhân', ngan:'Concept' },
+  { id:'portrait',   nhan:'Portrait - Ảnh Chân Dung', ngan:'Chân dung' },
+  { id:'maternity',  nhan:'Maternity - Ảnh bầu', ngan:'Ảnh Bầu' },
+  { id:'birthday',   nhan:'Birthday - Ảnh Sinh Nhật', ngan:'Sinh Nhật' },
+  { id:'couple',     nhan:'Couple - Ảnh Cặp Đôi', ngan:'Couple nữ' },
+  { id:'holiday',    nhan:'Holiday - Ảnh Tết', ngan:'Tết & Trung Thu' },
 ];
 const nhanDang = id => (LC_DANG.find(d=>d.id===id)||{}).nhan || '';
 
@@ -3141,10 +3141,10 @@ const ANH_TRONG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
 $('lcFilter').innerHTML = '<option value="">Tất cả dạng</option>' +
   LC_DANG.map(d=>`<option value="${d.id}">${esc(d.nhan)}</option>`).join('');
 
-/* Hang chip dang concept: "Tất cả" + ten ngan tung dang (phan truoc dau " - "). Bam la loc ngay. */
+/* Hang chip dang concept: "Tất cả" + ten ngan tieng Viet nhu hang chip Thu vien tren web (29/11). Bam la loc ngay. */
 function veDangChips(){
   const cur = $('lcFilter').value;
-  const muc = [{ id:'', nhan:'Tất cả' }, ...LC_DANG.map(d=>({ id:d.id, nhan:d.nhan.split(' - ')[0].trim() }))];
+  const muc = [{ id:'', nhan:'Tất cả' }, ...LC_DANG.map(d=>({ id:d.id, nhan:d.ngan || d.nhan.split(' - ')[0].trim() }))];
   $('lcDangChips').innerHTML = muc.map(m=>
     `<button type="button" class="lc-dang-chip${m.id===cur?' active':''}" data-dang="${m.id}">${esc(m.nhan)}</button>`).join('');
   $('lcDangChips').querySelectorAll('.lc-dang-chip').forEach(b=>b.onclick=()=>{ $('lcFilter').value=b.dataset.dang; renderLinks(); });
