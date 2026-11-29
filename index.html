@@ -792,6 +792,7 @@
     <span class="sync-dot" id="syncDot"></span>
     <span id="syncText">Đang kết nối…</span>
     <span class="tet-bar" id="tetBar" hidden><span class="tet-badge" id="tetBadge"></span></span>
+    <span class="tet-bar" id="cungBar" hidden><span class="tet-badge" id="cungBadge"></span></span>
   </div>
 
   <div id="viewReply">
@@ -1567,6 +1568,41 @@ function capNhatTet(){
     : `🌸 Còn <span class="tet-so">${con}</span> ngày nữa đến Tết`;
 }
 
+/* ---- Dem nguoc ngay cung Mung 1 / Ram (15 am lich) — Ky Anh nho 30/11/2026 ----
+   Bang tinh san bang thuat toan am lich Ho Ngoc Duc (gio VN), tu thang 10 am 2026 den het 2037;
+   khop dung 11 ngay trong TET_NGAY. AL_DAI: do dai tung thang (1 = 30 ngay, 0 = 29 ngay).
+   AL_THANG: so thang, "L" = thang nhuan. Het bang thi an di.
+   Muc tiep theo la Mung 1 thang Gieng thi an (o Tet da dem roi). */
+const AL_DAU = Date.UTC(2026, 10, 9);   // mung 1 thang 10 am lich 2026
+const AL_DAI = '11011010010011011101001001101101010100101101101010100110101101010010101101101010010101110101001001110110100100110111010010010111011001001';
+const AL_THANG = '10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,L5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,L3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,L11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11,12,1,2,3,4,5,6,L6,7,8,9,10,11,12,1,2,3,4,5,6,7,8,9,10,11'.split(',');
+function tenThangAm(t){
+  const nhuan = t[0] === 'L', so = +t.replace('L','');
+  return 'tháng ' + (so === 1 ? 'Giêng' : so === 12 ? 'Chạp' : so) + (nhuan ? ' nhuận' : '');
+}
+function capNhatCung(){
+  const bar = $('cungBar'), badge = $('cungBadge');
+  if(!bar || !badge) return;
+  const vn = new Date(Date.now() + 7*3600*1000);
+  const hnay = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate());
+  let dau = AL_DAU, muc = null;
+  for(let i = 0; i < AL_THANG.length; i++){
+    const ram = dau + 14*86400000;
+    if(dau >= hnay){ muc = { ngay: dau, ten: 'Mùng 1 ' + tenThangAm(AL_THANG[i]), tet: AL_THANG[i] === '1', icon: '🌙' }; break; }
+    if(ram >= hnay){ muc = { ngay: ram, ten: 'Rằm ' + tenThangAm(AL_THANG[i]), icon: '🌕' }; break; }
+    if(i >= AL_DAI.length) break;
+    dau += (AL_DAI[i] === '1' ? 30 : 29) * 86400000;
+  }
+  if(!muc || muc.tet){ bar.hidden = true; return; }
+  const con = Math.round((muc.ngay - hnay)/86400000);
+  const d = new Date(muc.ngay), ngay = String(d.getUTCDate()).padStart(2,'0') + '/' + String(d.getUTCMonth()+1).padStart(2,'0');
+  bar.hidden = false;
+  badge.classList.toggle('tet-vui', con === 0);
+  badge.innerHTML = con === 0 ? `${muc.icon} Hôm nay ${muc.ten}`
+    : con === 1 ? `${muc.icon} Mai là ${muc.ten} (${ngay})`
+    : `${muc.icon} Còn <span class="tet-so">${con}</span> ngày đến ${muc.ten} (${ngay})`;
+}
+
 /* ---- O "lich da chot" (chi quan tri) ----
    Ky Anh chon 09/11 (phuong an a): chi dem so lich chot moi ngay, KHONG luu tien coc.
    - `chotlich/<YYYY-MM-DD>` = { so, at } — ai cung doc (bao cao Telegram doc khong dang nhap),
@@ -1731,7 +1767,7 @@ function ngatMayChu(){
 }
 
 async function init() {
-  loadRecent(); loadDem(); napSoCot(); capNhatTet(); setInterval(capNhatTet, 3600000); clChotWire();
+  loadRecent(); loadDem(); napSoCot(); capNhatTet(); setInterval(capNhatTet, 3600000); capNhatCung(); setInterval(capNhatCung, 3600000); clChotWire();
   napSheetConcept();   // chay nen, khong cho
   activeCat = recent.length ? 'recent' : 'chot-don';   // may moi chua copy gi thi khoi man hinh trong
   // Có Firebase thì quyền quản trị do đăng nhập quyết định.
