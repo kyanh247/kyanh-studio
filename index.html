@@ -59,7 +59,7 @@
 
   /* Header gom gon 12/11: logo nho bot, bot khoang trong */
   .app-header { position: relative; text-align: center; margin-bottom: 0.8rem; }
-  .app-eyebrow { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; }
+  .app-eyebrow { font-size: 0.6rem; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 0.3rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
   .app-logo { width: 175px; max-width: 58vw; margin: 0 auto 0; }
   .app-logo svg { width: 100%; height: auto; display: block; }
   .lock-btn { position: absolute; top: 0; right: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.25s ease; color: var(--muted); }
@@ -761,7 +761,8 @@
 
 <div class="app">
   <header class="app-header">
-    <div class="app-eyebrow">Nội bộ · Trả lời nhanh</div>
+    <!-- 30/11 (Ky Anh): dong chu nho dau trang = trang thai dong bo (truoc la "Noi bo · <tab>") -->
+    <div class="app-eyebrow"><span class="sync-dot" id="syncDot"></span><span id="syncText">Đang kết nối…</span></div>
     <div class="app-logo" role="img" aria-label="Kỳ Anh Studio">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246.51 42.66">
         <g fill="var(--ink-dark)">
@@ -789,10 +790,9 @@
 
   <!-- Dong bo + dem nguoc Tet nam chung mot hang cho gon (12/11) -->
   <div class="sync-bar" id="syncBar">
-    <span class="sync-dot" id="syncDot"></span>
-    <span id="syncText">Đang kết nối…</span>
     <span class="tet-bar" id="tetBar" hidden><span class="tet-badge" id="tetBadge"></span></span>
     <span class="tet-bar" id="cungBar" hidden><span class="tet-badge" id="cungBadge"></span></span>
+    <span class="tet-bar" id="skBar" hidden><span class="tet-badge" id="skBadge"></span></span>
   </div>
 
   <div id="viewReply">
@@ -1603,6 +1603,22 @@ function capNhatCung(){
     : `${muc.icon} Còn <span class="tet-so">${con}</span> ngày đến ${muc.ten} (${ngay})`;
 }
 
+/* ---- Dem nguoc su kien rieng (Ky Anh nho 30/11/2026). Qua ngay thi tu an. ---- */
+const SU_KIEN = { ngay: Date.UTC(2027, 0, 16), ten: 'Big Event', icon: '✨' };
+function capNhatSuKien(){
+  const bar = $('skBar'), badge = $('skBadge');
+  if(!bar || !badge) return;
+  const vn = new Date(Date.now() + 7*3600*1000);
+  const hnay = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate());
+  const con = Math.round((SU_KIEN.ngay - hnay)/86400000);
+  if(con < 0){ bar.hidden = true; return; }
+  bar.hidden = false;
+  badge.classList.toggle('tet-vui', con === 0);
+  badge.innerHTML = con === 0 ? `${SU_KIEN.icon} Hôm nay là ${SU_KIEN.ten}!`
+    : con === 1 ? `${SU_KIEN.icon} Mai là ${SU_KIEN.ten}`
+    : `${SU_KIEN.icon} Còn <span class="tet-so">${con}</span> ngày đến ${SU_KIEN.ten}`;
+}
+
 /* ---- O "lich da chot" (chi quan tri) ----
    Ky Anh chon 09/11 (phuong an a): chi dem so lich chot moi ngay, KHONG luu tien coc.
    - `chotlich/<YYYY-MM-DD>` = { so, at } — ai cung doc (bao cao Telegram doc khong dang nhap),
@@ -1767,7 +1783,7 @@ function ngatMayChu(){
 }
 
 async function init() {
-  loadRecent(); loadDem(); napSoCot(); capNhatTet(); setInterval(capNhatTet, 3600000); capNhatCung(); setInterval(capNhatCung, 3600000); clChotWire();
+  loadRecent(); loadDem(); napSoCot(); capNhatTet(); setInterval(capNhatTet, 3600000); capNhatCung(); setInterval(capNhatCung, 3600000); capNhatSuKien(); setInterval(capNhatSuKien, 3600000); clChotWire();
   napSheetConcept();   // chay nen, khong cho
   activeCat = recent.length ? 'recent' : 'chot-don';   // may moi chua copy gi thi khoi man hinh trong
   // Có Firebase thì quyền quản trị do đăng nhập quyết định.
@@ -2936,7 +2952,6 @@ function doiView(v){
   viewLink.hidden   = v!=='link';
   viewThongKe.hidden = v!=='thongke';
   $('viewBaoGia').hidden = v!=='baogia';
-  appEyebrow.textContent = TIEU_DE_VIEW[v] || TIEU_DE_VIEW.reply;
   document.querySelectorAll('.dock-item').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
   if(v==='link'){
     renderLinks();
