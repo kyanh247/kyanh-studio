@@ -1470,6 +1470,9 @@ function tangDem(id){
   const ym = ngay.slice(2, 9), thang = khoaThang(id, ym);
   if (tkDu[ym]) { const m = tkDu[ym]; m.muc[thang] = { n: ((m.muc[thang]||{}).n||0) + 1, at: Date.now() }; m.ngay[ngay] = (m.ngay[ngay]||0) + 1; }
   for (const k of [id, ngay, thang]) congChung(k);
+  // 01/12 (Ky Anh chon cach a): concept them so THEO NGAY "d-YYYY-MM-DD-c-<ten>" cho bao cao tuan/thang Apps Script Ops-Ads.
+  // Tab Bao cao va KAS Center (tu_van.py ^d-\d{4}-\d\d-c-) khong doc khoa nay nen khong bi cong trung. Lot Rules ^[cd]-[a-z0-9-]{1,80}$.
+  if (id.startsWith('c-')) congChung(`${ngay}-c-${id.slice(2, 62)}`);
   if (activeView==='thongke') renderThongKe();
   return true;
 }
