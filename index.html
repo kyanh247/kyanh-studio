@@ -924,6 +924,12 @@
     <div class="cbg-cot">
     <div class="bq-the">
 
+      <div class="bq-muc">Gọi khách là</div>
+      <div class="nl-chon" id="bqXung" style="margin-bottom:0.2rem">
+        <button type="button" data-v="chị" aria-pressed="true">Chị</button>
+        <button type="button" data-v="bạn" aria-pressed="false">Bạn</button>
+      </div>
+
       <div class="bq-muc">Concept</div>
       <div id="bqDsCon"></div>
       <button type="button" class="bq-them" id="bqThemCon">＋ Thêm concept</button>
@@ -3669,7 +3675,7 @@ function bqCapNhat(){
     o.querySelector('.bq-xoa').hidden = ds.length<=1;
   });
   $('bqGiamTayO').hidden = $('bqGiamKieu').value!=='tay';
-  $('bqXem').value = bqTinNhan();
+  $('bqXem').value = doiXung(bqTinNhan());
 }
 ['bqGiamTay','bqCoc'].forEach(id=>$(id).addEventListener('input', ()=>chamNghin($(id))));   // cham hang nghin truoc, roi moi ghep tin
 ['bqGiamTay','bqCoc','bqCocGhi'].forEach(id=>$(id).addEventListener('input', bqCapNhat));
@@ -3698,7 +3704,7 @@ function doiXung(t){
 }
 function datXung(v){
   xungKhach = v; LS.set(XUNG_KEY, v);
-  document.querySelectorAll('#clXung button, #nlXung button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===v)));
+  document.querySelectorAll('#clXung button, #nlXung button, #bqXung button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===v)));
 }
 /* Dien san vai muc hay lap lai cho do phai go tay (Ky Anh 08/11) — van sua lai duoc. */
 const CL_MAC_DINH = { 'Makeup':'Như concept mẫu', 'Hair':'Như concept mẫu', 'Trang phục':'Như concept mẫu' };
@@ -3983,7 +3989,9 @@ function clTin(){
   return doiXung(final.replace(/\n{3,}/g,'\n\n').trim());
 }
 $('clTocPhim').onchange = clCapNhat;
-$('clXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ datXung(b.dataset.v); clCapNhat(); if($('nlXem').value) nlCapNhat(); });
+/* Bam Chi/Ban o tab nao cung doi ca 3 tab (Chot lich, Bao gia, Nhac lich) cho dong bo */
+function chonXung(v){ datXung(v); if(clState) clCapNhat(); if($('bqXem').value) bqCapNhat(); if($('nlXem').value) nlCapNhat(); }
+['clXung','bqXung'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>chonXung(b.dataset.v)));
 datXung(xungKhach);
 $('clLamMoi').onclick = ()=>{ if(confirm('Xoá hết thông tin đang điền?')) clMo(); };
 /* tangDem: the "Xac nhan buoi chup" da an o Rep nhanh nhung Report van dem qua nut Copy nay (09/11) */
@@ -4105,7 +4113,7 @@ function nlCapNhat(){
   datXung(xungKhach);
   $('nlXem').value = nlTin();
 }
-$('nlXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ datXung(b.dataset.v); nlCapNhat(); if(clState) clCapNhat(); });
+$('nlXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ chonXung(b.dataset.v); nlCapNhat(); });
 $('nlNgayGio').onclick = ()=>dtpMo($('nlNgayGio'));
 $('nlLamMoi').onclick = ()=>nlCapNhat();
 $('nlCopy').onclick = async()=>{
