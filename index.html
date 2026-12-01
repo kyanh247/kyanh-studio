@@ -957,11 +957,6 @@
     <div class="cbg-2cot">
     <div class="cbg-cot">
     <div class="bq-the">
-      <div class="bq-muc">Kiểu nhắc</div>
-      <div class="nl-chon" id="nlKieu">
-        <button type="button" data-v="toi" aria-pressed="true">🌙 Tối hôm trước</button>
-        <button type="button" data-v="sang" aria-pressed="false">☀️ Sáng ngày chụp</button>
-      </div>
       <div class="bq-muc">Gọi khách là</div>
       <div class="nl-chon" id="nlXung">
         <button type="button" data-v="chị" aria-pressed="true">Chị</button>
@@ -4069,26 +4064,28 @@ function cbgChon(which){
 }
 
 /* ===== Nhac lich (Ky Anh 01/12/2026, sau vu khach tre 30 phut khong bao) =====
-   2 mau Ky Anh duyet; {X} = danh xung chi/ban (nho tren may). Ngay-gio dung chung lich tu ve dtp. */
+   Mau Ky Anh chot 01/12 (thay 2 mau toi/sang): 1 mau, tu ghi "ngày mai"/"hôm nay" theo ngay chon
+   (ngay khac thi ghi thu trong tuan). Danh xung chi/ban nho tren may. Ngay-gio dung chung lich tu ve dtp. */
 const NL_XUNG_KEY = 'kyanh-reply-nhac-xung';
 const NL_DIA_CHI = '307/1A Nguyễn Văn Trỗi, P. Tân Sơn Hòa (P.1, Q. Tân Bình cũ)';
 const NL_THU = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-let nlKieu = 'toi', nlXung = LS.get(NL_XUNG_KEY)==='bạn' ? 'bạn' : 'chị';
+let nlXung = LS.get(NL_XUNG_KEY)==='bạn' ? 'bạn' : 'chị';
 function nlTin(){
-  const x = nlXung, X = x[0].toUpperCase() + x.slice(1);
+  const x = nlXung;
   const v = $('nlNgayGio').dataset.val, d = v ? new Date(v) : null;
-  const gio  = d ? `${d.getHours()}h${String(d.getMinutes()).padStart(2,'0')}` : '[giờ]';
-  const ngay = d ? `${NL_THU[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}` : '[ngày]';
-  if(nlKieu==='sang')
-    return `Dạ ${x} ơi, hôm nay ${gio} studio đã chuẩn bị sẵn concept cho ${x} rồi ạ. ${X} đến gần tới nhắn em một tiếng nha, em ra đón ${x} ạ 🥰`;
-  return `Dạ ${x} ơi, Kỳ Anh Studio nhắc lịch chụp của ${x} vào ${gio} ngày mai (${ngay}) tại ${NL_DIA_CHI} ạ. ${X} nhớ đến sớm 10–15 phút để make up kịp giờ nha. Nếu có thay đổi ${x} báo giúp em trước nha, em cảm ơn ${x} ạ 🌸`;
+  const p = n=>String(n).padStart(2,'0');
+  let tg = '[giờ] – [ngày]';
+  if(d){
+    const nay = new Date(), lech = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()))/86400000);
+    const ghi = lech===0 ? 'hôm nay' : lech===1 ? 'ngày mai' : NL_THU[d.getDay()];
+    tg = `${p(d.getHours())}h${p(d.getMinutes())} – ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} (${ghi})`;
+  }
+  return `Dạ KYANH.STUDIO xin gửi ${x} thông tin nhắc lịch chụp ảnh ạ:\n⏰ Thời gian: ${tg}\n📍 Địa chỉ: ${NL_DIA_CHI}\n\nKhi đến nơi, ${x} vui lòng gọi số 0765.356.526 để bên mình ra mở cửa đón ${x} nha 🌸 Hẹn gặp ${x} tại studio ạ!`;
 }
 function nlCapNhat(){
-  $('nlKieu').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===nlKieu)));
   $('nlXung').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===nlXung)));
   $('nlXem').value = nlTin();
 }
-$('nlKieu').querySelectorAll('button').forEach(b=>b.onclick=()=>{ nlKieu=b.dataset.v; nlCapNhat(); });
 $('nlXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ nlXung=b.dataset.v; LS.set(NL_XUNG_KEY, nlXung); nlCapNhat(); });
 $('nlNgayGio').onclick = ()=>dtpMo($('nlNgayGio'));
 $('nlLamMoi').onclick = ()=>nlCapNhat();
