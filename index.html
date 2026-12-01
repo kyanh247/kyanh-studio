@@ -4080,7 +4080,7 @@ function nlTin(){
     const ghi = lech===0 ? 'hôm nay' : lech===1 ? 'ngày mai' : NL_THU[d.getDay()];
     tg = `${p(d.getHours())}h${p(d.getMinutes())} – ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} (${ghi})`;
   }
-  return `Dạ KYANH.STUDIO xin gửi ${x} thông tin nhắc lịch chụp ảnh ạ:\n⏰ Thời gian: ${tg}\n📍 Địa chỉ: ${NL_DIA_CHI}\n\nKhi đến nơi, ${x} vui lòng gọi số 0765.356.526 để bên mình ra mở cửa đón ${x} nha 🌸 Hẹn gặp ${x} tại studio ạ!`;
+  return `Dạ KYANH.STUDIO xin gửi ${x} thông tin nhắc lịch chụp ảnh ạ:\n⏰ Thời gian: ${tg}\n📍 Địa chỉ: ${NL_DIA_CHI}\n\nKhi đến nơi, ${x} vui lòng gọi số 0765.356.526 để bên mình ra mở cửa đón ${x} nha 🌸`;
 }
 function nlCapNhat(){
   $('nlXung').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===nlXung)));
