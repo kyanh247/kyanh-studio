@@ -863,7 +863,14 @@
       <!-- May tinh rong: form ben trai, tin nhan ben phai; dien thoai van xep doc (12/11) -->
       <div class="cbg-2cot">
         <div class="cbg-cot">
-          <div class="bq-the"><div id="clFields"></div></div>
+          <div class="bq-the">
+            <div class="bq-muc">Gọi khách là</div>
+            <div class="nl-chon" id="clXung" style="margin-bottom:0.9rem">
+              <button type="button" data-v="chị" aria-pressed="true">Chị</button>
+              <button type="button" data-v="bạn" aria-pressed="false">Bạn</button>
+            </div>
+            <div id="clFields"></div>
+          </div>
           <label class="cl-toc-phim"><input type="checkbox" id="clTocPhim"> ⚠ Thêm dòng “Phí có thể phát sinh: 400.000đ/ tóc phím/ concept”</label>
         </div>
         <div class="cbg-cot cbg-cot-tin">
@@ -3681,6 +3688,18 @@ function clMauChot(){
   return ds.find(i=>/\[\[/.test(i.content||'')) || ds[0] || null;   // uu tien ban co khoi lap [[Concept]]
 }
 let clState = null, cbgHienTai = 'chot';
+/* Danh xung chi/ban (Ky Anh 01/12): dung chung cho Chot lich + Nhac lich, nho tren may.
+   Mau goc viet "bạn" -> chon Chi thi doi moi chu "bạn"/"Bạn" dung rieng thanh "chị"/"Chị" (khong dung lookbehind cho iPhone cu). */
+const XUNG_KEY = 'kyanh-reply-nhac-xung';
+let xungKhach = LS.get(XUNG_KEY)==='bạn' ? 'bạn' : 'chị';
+function doiXung(t){
+  if(xungKhach==='bạn') return t;
+  return t.replace(/(^|[^0-9A-Za-zÀ-ỹ])([Bb])ạn(?=$|[^0-9A-Za-zÀ-ỹ])/g, (m, a, b)=>a + (b==='B' ? 'Chị' : 'chị'));
+}
+function datXung(v){
+  xungKhach = v; LS.set(XUNG_KEY, v);
+  document.querySelectorAll('#clXung button, #nlXung button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===v)));
+}
 /* Dien san vai muc hay lap lai cho do phai go tay (Ky Anh 08/11) — van sua lai duoc. */
 const CL_MAC_DINH = { 'Makeup':'Như concept mẫu', 'Hair':'Như concept mẫu', 'Trang phục':'Như concept mẫu' };
 /* Khoi concept gon (Ky Anh 08/11 "do roi"): Ten concept de ngoai; Makeup/Hair/Trang phuc (thuong de
@@ -3961,9 +3980,11 @@ function clTin(){
   if($('clTocPhim')?.checked){
     final += '\n\n--------------------\nPhí có thể phát sinh: 400.000đ/ tóc phím/ concept';
   }
-  return final.replace(/\n{3,}/g,'\n\n').trim();
+  return doiXung(final.replace(/\n{3,}/g,'\n\n').trim());
 }
 $('clTocPhim').onchange = clCapNhat;
+$('clXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ datXung(b.dataset.v); clCapNhat(); if($('nlXem').value) nlCapNhat(); });
+datXung(xungKhach);
 $('clLamMoi').onclick = ()=>{ if(confirm('Xoá hết thông tin đang điền?')) clMo(); };
 /* tangDem: the "Xac nhan buoi chup" da an o Rep nhanh nhung Report van dem qua nut Copy nay (09/11) */
 $('clCopy').onclick = async()=>{ if(await copyText($('clXem').value)){ if(clState?.item){ addRecent(clState.item.id); tangDem(clState.item.id); } demTemplate('chot'); showToast('Đã copy tin chốt lịch'); } else showToast('Không copy được — thử lại nhé', true); };   // khong dung lai tin truoc khi copy -> giu nguyen chu Ky Anh sua tay
@@ -4066,12 +4087,10 @@ function cbgChon(which){
 /* ===== Nhac lich (Ky Anh 01/12/2026, sau vu khach tre 30 phut khong bao) =====
    Mau Ky Anh chot 01/12 (thay 2 mau toi/sang): 1 mau, tu ghi "ngày mai"/"hôm nay" theo ngay chon
    (ngay khac thi ghi thu trong tuan). Danh xung chi/ban nho tren may. Ngay-gio dung chung lich tu ve dtp. */
-const NL_XUNG_KEY = 'kyanh-reply-nhac-xung';
 const NL_DIA_CHI = '307/1A Nguyễn Văn Trỗi, P. Tân Sơn Hòa (P.1, Q. Tân Bình cũ)';
 const NL_THU = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-let nlXung = LS.get(NL_XUNG_KEY)==='bạn' ? 'bạn' : 'chị';
 function nlTin(){
-  const x = nlXung;
+  const x = xungKhach;
   const v = $('nlNgayGio').dataset.val, d = v ? new Date(v) : null;
   const p = n=>String(n).padStart(2,'0');
   let tg = '[giờ] – [ngày]';
@@ -4083,10 +4102,10 @@ function nlTin(){
   return `Dạ KYANH.STUDIO xin gửi ${x} thông tin nhắc lịch chụp ảnh ạ:\n⏰ Thời gian: ${tg}\n📍 Địa chỉ: ${NL_DIA_CHI}\n\nKhi đến nơi, ${x} vui lòng gọi số 0765.356.526 để bên mình ra mở cửa đón ${x} nha 🌸`;
 }
 function nlCapNhat(){
-  $('nlXung').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===nlXung)));
+  datXung(xungKhach);
   $('nlXem').value = nlTin();
 }
-$('nlXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ nlXung=b.dataset.v; LS.set(NL_XUNG_KEY, nlXung); nlCapNhat(); });
+$('nlXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ datXung(b.dataset.v); nlCapNhat(); if(clState) clCapNhat(); });
 $('nlNgayGio').onclick = ()=>dtpMo($('nlNgayGio'));
 $('nlLamMoi').onclick = ()=>nlCapNhat();
 $('nlCopy').onclick = async()=>{
