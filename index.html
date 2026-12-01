@@ -185,6 +185,12 @@
   .cbg-tab { flex: 1; padding: 0.6rem 0.5rem; font-family: 'Montserrat', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--muted); background: transparent; border: none; border-radius: 9px; cursor: pointer; transition: all 0.2s ease; }
   .cbg-tab:hover { color: var(--gold-dark); }
   .cbg-tab.active { background: #fff; color: var(--gold-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  @media (max-width: 380px) { #viewBaoGia .cbg-tab { font-size: 0.74rem; padding: 0.5rem 0.2rem; } }
+  /* Tab Nhac lich (01/12): nut chon kieu nhac + danh xung */
+  .nl-chon { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .nl-chon button { flex: 1 1 0; min-width: 0; padding: 0.55rem 0.4rem; font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid rgba(184,149,110,0.35); border-radius: 10px; cursor: pointer; transition: all 0.15s ease; }
+  .nl-chon button:hover { color: var(--gold-dark); border-color: var(--gold); }
+  .nl-chon button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
   /* ===== Toi uu Chot lich & Bao gia (12/11): o nhap gon hon; may tinh rong chia 2 cot, tin nhan nam canh form ===== */
   #viewBaoGia .cbg-tabs { margin-bottom: 0.8rem; }
   #viewBaoGia .cbg-tab { padding: 0.5rem; }
@@ -835,6 +841,7 @@
     <div class="cbg-tabs" role="tablist">
       <button type="button" class="cbg-tab active" data-cbg="chot">📋 Chốt lịch</button>
       <button type="button" class="cbg-tab" data-cbg="baogia">🧾 Báo giá</button>
+      <button type="button" class="cbg-tab" data-cbg="nhac">⏰ Nhắc lịch</button>
     </div>
 
     <!-- Panel Chot lich: form dien nhanh tu template chot-don (dung lai helper cua form dien nhanh) -->
@@ -944,6 +951,41 @@
     </div><!-- /cot tin -->
     </div><!-- /cbg-2cot -->
     </div><!-- /#cbgBaoGia -->
+
+    <!-- Panel Nhac lich (Ky Anh 01/12): nhan khach toi hom truoc / sang ngay chup, chon danh xung chi/ban -->
+    <div id="cbgNhac" hidden>
+    <div class="cbg-2cot">
+    <div class="cbg-cot">
+    <div class="bq-the">
+      <div class="bq-muc">Kiểu nhắc</div>
+      <div class="nl-chon" id="nlKieu">
+        <button type="button" data-v="toi" aria-pressed="true">🌙 Tối hôm trước</button>
+        <button type="button" data-v="sang" aria-pressed="false">☀️ Sáng ngày chụp</button>
+      </div>
+      <div class="bq-muc">Gọi khách là</div>
+      <div class="nl-chon" id="nlXung">
+        <button type="button" data-v="chị" aria-pressed="true">Chị</button>
+        <button type="button" data-v="bạn" aria-pressed="false">Bạn</button>
+      </div>
+      <div class="bq-muc">Ngày &amp; giờ chụp</div>
+      <div class="f-group">
+        <button type="button" class="f-input cl-dt" id="nlNgayGio" data-val="">
+          <svg class="cl-dt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2.5" x2="8" y2="6"/><line x1="16" y1="2.5" x2="16" y2="6"/></svg>
+          <span class="cl-dt-chu trong">Chọn ngày &amp; giờ</span>
+        </button>
+      </div>
+    </div>
+    </div><!-- /cot form -->
+    <div class="cbg-cot cbg-cot-tin">
+    <div class="bq-muc">Tin nhắn gửi khách <span class="bq-muc-phu">(sửa tay được)</span></div>
+    <textarea class="bq-xem" id="nlXem"></textarea>
+    <div class="bq-nut">
+      <button type="button" class="btn-ghost" id="nlLamMoi">Làm mới</button>
+      <button type="button" class="btn-primary" id="nlCopy">Copy tin nhắn</button>
+    </div>
+    </div><!-- /cot tin -->
+    </div><!-- /cbg-2cot -->
+    </div><!-- /#cbgNhac -->
   </div>
 
   <!-- Phan Link Concept: luoi anh 2:3, cham vao la copy duong link -->
@@ -4007,8 +4049,9 @@ $('dtpXong').onclick = ()=>{
   const chu = dtpNut.querySelector('.cl-dt-chu');
   chu.textContent = dinhDangNgayGio(dtpNut.dataset.val);
   chu.classList.remove('trong');
+  const laNhac = dtpNut.id === 'nlNgayGio';
   dtpDong();
-  clCapNhat();
+  if(laNhac) nlCapNhat(); else clCapNhat();
 };
 $('dtpOverlay').addEventListener('click', e=>{ if(e.target===$('dtpOverlay')) dtpDong(); });
 
@@ -4017,10 +4060,42 @@ function cbgChon(which){
   cbgHienTai = which;
   const chot = which==='chot';
   $('cbgChot').hidden = !chot;
-  $('cbgBaoGia').hidden = chot;
+  $('cbgBaoGia').hidden = which!=='baogia';
+  $('cbgNhac').hidden = which!=='nhac';
   document.querySelectorAll('.cbg-tab').forEach(b=>b.classList.toggle('active', b.dataset.cbg===which));
-  if(chot){ if(!clState) clMo(); if(isAdmin && !clChotTay && clChotKey && clChotKey !== clNgayVN()) clChotTai(); } else bqMo();
+  if(chot){ if(!clState) clMo(); if(isAdmin && !clChotTay && clChotKey && clChotKey !== clNgayVN()) clChotTai(); }
+  else if(which==='nhac'){ if(!$('nlXem').value) nlCapNhat(); }   // giu chu Ky Anh sua tay khi chuyen tab qua lai
+  else bqMo();
 }
+
+/* ===== Nhac lich (Ky Anh 01/12/2026, sau vu khach tre 30 phut khong bao) =====
+   2 mau Ky Anh duyet; {X} = danh xung chi/ban (nho tren may). Ngay-gio dung chung lich tu ve dtp. */
+const NL_XUNG_KEY = 'kyanh-reply-nhac-xung';
+const NL_DIA_CHI = '307/1A Nguyễn Văn Trỗi, P. Tân Sơn Hòa (P.1, Q. Tân Bình cũ)';
+const NL_THU = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+let nlKieu = 'toi', nlXung = LS.get(NL_XUNG_KEY)==='bạn' ? 'bạn' : 'chị';
+function nlTin(){
+  const x = nlXung, X = x[0].toUpperCase() + x.slice(1);
+  const v = $('nlNgayGio').dataset.val, d = v ? new Date(v) : null;
+  const gio  = d ? `${d.getHours()}h${String(d.getMinutes()).padStart(2,'0')}` : '[giờ]';
+  const ngay = d ? `${NL_THU[d.getDay()]} ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}` : '[ngày]';
+  if(nlKieu==='sang')
+    return `Dạ ${x} ơi, hôm nay ${gio} studio đã chuẩn bị sẵn concept cho ${x} rồi ạ. ${X} đến gần tới nhắn em một tiếng nha, em ra đón ${x} ạ 🥰`;
+  return `Dạ ${x} ơi, Kỳ Anh Studio nhắc lịch chụp của ${x} vào ${gio} ngày mai (${ngay}) tại ${NL_DIA_CHI} ạ. ${X} nhớ đến sớm 10–15 phút để make up kịp giờ nha. Nếu có thay đổi ${x} báo giúp em trước nha, em cảm ơn ${x} ạ 🌸`;
+}
+function nlCapNhat(){
+  $('nlKieu').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===nlKieu)));
+  $('nlXung').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===nlXung)));
+  $('nlXem').value = nlTin();
+}
+$('nlKieu').querySelectorAll('button').forEach(b=>b.onclick=()=>{ nlKieu=b.dataset.v; nlCapNhat(); });
+$('nlXung').querySelectorAll('button').forEach(b=>b.onclick=()=>{ nlXung=b.dataset.v; LS.set(NL_XUNG_KEY, nlXung); nlCapNhat(); });
+$('nlNgayGio').onclick = ()=>dtpMo($('nlNgayGio'));
+$('nlLamMoi').onclick = ()=>nlCapNhat();
+$('nlCopy').onclick = async()=>{
+  if(!$('nlNgayGio').dataset.val && !confirm('Chưa chọn ngày & giờ — vẫn copy tin có chỗ trống [giờ]?')) return;
+  if(await copyText($('nlXem').value)){ demTemplate('nhac'); showToast('Đã copy tin nhắc lịch'); } else showToast('Không copy được — thử lại nhé', true);
+};
 document.querySelectorAll('.cbg-tab').forEach(b=>b.onclick=()=>cbgChon(b.dataset.cbg));
 
 /* ---------- Cham vao concept -> chon link ---------- */
