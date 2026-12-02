@@ -3321,7 +3321,6 @@ function xepSoLon(arr){
     return { bo:(m ? m[1] : String(c.title||'')).toLowerCase().replace(/\s+/g,' ').trim(), so: m ? +m[2] : -1 }; };
   const ds = arr.map((c,i)=>({ c, i, ...tach(c) })), dau = new Map();
   ds.forEach(x=>{ if(!dau.has(x.bo)) dau.set(x.bo, x.i); });
-  dau.forEach((v,bo)=>{ if(bo.startsWith('portraits collection')) dau.set(bo, -1); });   // 03/12 Ky Anh: Portraits Collection dung truoc Ice Gaze va cac bo khac
   return ds.sort((a,b)=>dau.get(a.bo)-dau.get(b.bo) || b.so-a.so || a.i-b.i).map(x=>x.c);
 }
 function renderLinks(){
@@ -3389,7 +3388,10 @@ function renderLinks(){
 
   /* Gom theo dang, giu dung thu tu trong LC_DANG; dang la khong khop thi don xuong cuoi */
   LC_DANG.forEach(d=>{
-    const g = xepSize(conLai.filter(c=>c.dang===d.id));
+    let g = conLai.filter(c=>c.dang===d.id);
+    // 03/12 Ky Anh: RIENG nhom Chan dung, Portraits Collection dung truoc Ice Gaze va cac bo khac (khoi Ghim giu nguyen)
+    if(d.id==='portrait' && !q){ const la = c=>/^portraits collection/i.test(String(c.title||'').trim()); g = g.filter(la).concat(g.filter(c=>!la(c))); }
+    g = xepSize(g);
     if(g.length) nhom.push({ nhan:d.nhan, ds:g });
   });
   const idHopLe = LC_DANG.map(d=>d.id);
