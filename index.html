@@ -2937,9 +2937,9 @@ function giaFB(ten, km, goc, baoGom){
 function giaTT(ten, km){
   let d=String(km||'').replace(/[^\d]/g,'');
   if(d.length>3 && d.endsWith('000')) d=d.slice(0,-3);
-  const gia=d ? boldify(d.replace(/\B(?=(\d{3})+(?!\d))/g, TIKTOK_SEP), false) : '';
+  const gia=d ? boldify(d.replace(/\B(?=(\d{3})+(?!\d))/g, TIKTOK_SEP.replace('🌼','❤️')), false) : '';   // 02/12: tin gia concept dung tim do thay hoa
   // 02/12 Ky Anh chot ban moi: dong dau ghi noi studio
-  return `Studio tại HCM-Tân Bình (cũ)\n✨ Gói chụp ${ten}\n🤍 Trọn gói${gia ? ' '+gia : ''}, đã gồm makeup, trang phục, phụ kiện,...\n\n${DUOI_TIKTOK}`;
+  return `Dạ Studio tại Tân Bình (gần sân bay TP.HCM)\n✨ Gói chụp ${ten}\n🤍 Trọn gói${gia ? ' '+gia : ''}, đã gồm makeup, trang phục, phụ kiện,...\n\n${DUOI_TIKTOK}`;
 }
 function bgNoiDungFB(){ return giaFB(bgTenDayDu(), bgGiaKM.value.trim(), bgGiaGoc.value.trim(), bgBaoGom.value); }
 function bgNoiDungTT(){ return giaTT(bgTenDayDu(), bgGiaKM.value); }
