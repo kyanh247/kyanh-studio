@@ -2907,18 +2907,11 @@ const BAO_GOM_MAC_DINH =
 Tất cả chi phí đã bao gồm, không có phát sinh thêm.
 Thời gian chụp & Makeup dự kiến dưới 3 tiếng.`;
 
+/* Tin gia TikTok: thu rieng Portraits Collection #14 tu 02/12, Ky Anh thay on -> dung cho moi bo tu 03/12 (khong icon). */
 const DUOI_TIKTOK =
-`Do quy định nền tảng TT hạn chế chia sẻ về giá cả và gói dịch vụ ạ.
-Bạn nhắn giúp qua phobo để Stu gửi b chi tiết ngay nha. ❤️
-
-Hoặc b nhắn qua Z4lo nha: Không7 Sáu535 Sáu Năm 26`;
-/* 02/12: Ky Anh THU tin moi rieng cho Portraits Collection #14 mot thoi gian, bo khac giu tin cu.
-   Chot dung cho tat ca thi bo dieu kien LA_BO_THU_TIN trong giaTT. */
-const DUOI_TIKTOK_THU =
 `Do nền tảng TT hạn chế chia sẻ giá và gói dịch vụ, bạn nhắn giúp Stu qua phobo để nhận chi tiết ngay nha.
 
 Hoặc b nhắn qua Z4lo: Không7 Sáu535 Sáu Năm 26`;
-const LA_BO_THU_TIN = /^\s*portraits\s+collection\s*#\s*14(?!\d)/i;   // so tren ten da go in dam (NFKC)
 
 const bgTenBo=$('bgTenBo'), bgSoConcept=$('bgSoConcept'), bgGiaGoc=$('bgGiaGoc'),
       bgGiaKM=$('bgGiaKM'), bgDanhMuc=$('bgDanhMuc'), bgBaoGom=$('bgBaoGom'),
@@ -2946,11 +2939,8 @@ function giaFB(ten, km, goc, baoGom){
 function giaTT(ten, km){
   let d=String(km||'').replace(/[^\d]/g,'');
   if(d.length>3 && d.endsWith('000')) d=d.slice(0,-3);
-  const thu=LA_BO_THU_TIN.test(String(ten).normalize('NFKC'));
   const gia=d ? boldify(d.replace(/\B(?=(\d{3})+(?!\d))/g, TIKTOK_SEP), false) : '';
-  // 02/12 toi: Ky Anh che nhieu icon "mau me" -> bo het icon, gia dung bong hoa nhu cu
-  if(thu) return `Dạ Studio tại Tân Bình (gần sân bay TP.HCM)\n\nGói chụp ${ten}\nTrọn gói${gia ? ' '+gia : ''}, đã gồm makeup, trang phục, phụ kiện,...\n\n${DUOI_TIKTOK_THU}`;
-  return `Dạ gói chụp ${ten}: ${gia} trọn gói gồm makeup, phụ kiện, trang phục,...\n\n${DUOI_TIKTOK}`;
+  return `Dạ Studio tại Tân Bình (gần sân bay TP.HCM)\n\nGói chụp ${ten}\nTrọn gói${gia ? ' '+gia : ''}, đã gồm makeup, trang phục, phụ kiện,...\n\n${DUOI_TIKTOK}`;
 }
 function bgNoiDungFB(){ return giaFB(bgTenDayDu(), bgGiaKM.value.trim(), bgGiaGoc.value.trim(), bgBaoGom.value); }
 function bgNoiDungTT(){ return giaTT(bgTenDayDu(), bgGiaKM.value); }
