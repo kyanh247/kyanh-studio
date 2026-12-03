@@ -4114,6 +4114,7 @@ const NL_DIA_CHI = '307/1A Nguyễn Văn Trỗi, P. Tân Sơn Hòa (P.1, Q. Tân
 const NL_THU = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
 function nlTin(){
   const x = xungKhach;
+  const ben = x==='bạn' ? 'Studio' : 'bên em';   // 03/12 Ky Anh: goi khach la ban thi xung Studio, khong xung em
   const v = $('nlNgayGio').dataset.val, d = v ? new Date(v) : null;
   const p = n=>String(n).padStart(2,'0');
   let tg = '[giờ] – [ngày]';
@@ -4122,7 +4123,7 @@ function nlTin(){
     const ghi = lech===0 ? 'hôm nay' : lech===1 ? 'ngày mai' : NL_THU[d.getDay()];
     tg = `${p(d.getHours())}h${p(d.getMinutes())} – ${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} (${ghi})`;
   }
-  return `Dạ ${boldify('KYANH.STUDIO')} xin gửi ${x} thông tin nhắc lịch chụp ảnh ạ:\n⏰ Thời gian: ${tg}\n📍 Địa chỉ: ${NL_DIA_CHI}\n\nKhi đến nơi, ${x} gọi giúp bên em số 07 6535 6526 để bên em ra mở cửa đón ${x} nha.`;
+  return `Dạ ${boldify('KYANH.STUDIO')} xin gửi ${x} thông tin nhắc lịch chụp ảnh ạ:\n⏰ Thời gian: ${tg}\n📍 Địa chỉ: ${NL_DIA_CHI}\n\nKhi đến nơi, ${x} gọi giúp ${ben} số 07 6535 6526 để ${ben} ra mở cửa đón ${x} nha.`;
 }
 function nlCapNhat(){
   datXung(xungKhach);
