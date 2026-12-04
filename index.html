@@ -606,6 +606,21 @@
   .xh-nut { font-size: 0.62rem; color: var(--muted); line-height: 1.5; }
   .xh-nut b { color: var(--gold-dark); font-weight: 700; }
   .xh-nut span { white-space: nowrap; }
+  /* Chi tiet mot concept (bam vao anh trong Report, 04/12): bieu do duong kieu GA4 + nut nao duoc copy nhieu */
+  .xh-row .xh-anh { transition: box-shadow 0.15s ease; }
+  .xh-row .xh-anh:hover { box-shadow: 0 0 0 2px var(--gold); }
+  .ct-so { display: flex; align-items: baseline; gap: 0.5rem; margin: 0.2rem 0 0.4rem; }
+  .ct-so b { font-family: 'Playfair Display', serif; font-size: 1.9rem; line-height: 1.1; color: var(--ink-dark); }
+  .ct-so span { font-size: 0.7rem; color: var(--muted); }
+  .ct-bieu { background: #fff; border: 1px solid rgba(139,129,120,0.15); border-radius: 12px; padding: 0.6rem 0.5rem 0.3rem; }
+  .ct-bieu svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+  .ct-bieu text { font-family: 'Montserrat', sans-serif; font-size: 10px; fill: var(--muted); }
+  .ct-luoi { stroke: rgba(139,129,120,0.18); stroke-width: 1; }
+  .ct-duong { fill: none; stroke: var(--gold-dark); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+  .ct-nen { fill: var(--gold); opacity: 0.14; }
+  .ct-cham { fill: var(--gold-dark); stroke: #fff; stroke-width: 1.5; }
+  .ct-giong { stroke: var(--gold-dark); stroke-width: 1; stroke-dasharray: 3 3; }
+  .ct-dau { margin: 1.1rem 0 0.55rem; font-size: 0.62rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
   /* Concept tu van nhieu: nut chon Hom nay / 3 ngay / 7 ngay (04/12) */
   .tk-ky { max-width: 22rem; margin: 0 auto 0.6rem; }
   .tk-truc span { flex: 1 1 0; text-align: center; font-size: 0.54rem; color: var(--muted); white-space: nowrap; }
@@ -1118,6 +1133,18 @@
   </div>
 </div>
 
+<!-- Report: bam vao anh concept -> chi tiet luot copy -->
+<div class="modal-overlay" id="ctOverlay">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-x" data-dong="ctOverlay" title="Đóng" aria-label="Đóng"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <h3 style="margin-bottom:1.1rem">Concept Được Copy</h3>
+    <div class="lk-head" id="ctHead"></div>
+    <div class="nl-chon tk-ky" id="ctKy"><button type="button" data-v="7" aria-pressed="true">7 ngày</button><button type="button" data-v="30" aria-pressed="false">30 ngày</button></div>
+    <div id="ctNoiDung"></div>
+    <div class="modal-actions"><button type="button" class="btn-primary" id="ctCopy">Copy link / giá</button></div>
+  </div>
+</div>
+
 <!-- Cham vao concept -> chon link muon copy -->
 <div class="modal-overlay" id="lkOverlay">
   <div class="modal" style="max-width:420px">
@@ -1595,6 +1622,7 @@ async function napThang(ym){
   } catch(e){ console.warn('Không tải được số liệu tháng', ym, e.code||e); tkDu[ym] = tkDu[ym] || null; }
   tkDangTai = '';
   if(activeView==='thongke') renderThongKe();
+  veChiTiet();
 }
 /* Gop so dem cu cua may nay (dem rieng tu 28/09/2026) vao so chung — moi may lam dung mot lan.
    Rules chi cho cong 1 moi lan ghi, nen can cong k thi ghi k lan.
@@ -3036,6 +3064,7 @@ document.querySelectorAll('.modal-x').forEach(b=>b.onclick=()=>{
   else if(id==='chonLoaiOverlay') dongChonLoai();
   else if(id==='baoGiaOverlay') dongBaoGia();
   else if(id==='lkOverlay') dongChonLink();
+  else if(id==='ctOverlay') dongChiTiet();
   else if(id==='bqChonOverlay') dongChonCon();
 });
 
@@ -3108,8 +3137,86 @@ function dongConcept(c, n, max, i, nut){   // nut: { gfb:12, web:3 } -> ve them 
       <span class="xh-thanh"><i style="width:${Math.max(4,Math.round(n/max*100))}%"></i></span>
     </span>
     <span class="xh-so">${n}<small>lần</small></span>`;
-  row.onclick=()=>moChonLink(c);
+  row.onclick=e=>{ if(e.target.closest('.xh-anh')) moChiTiet(c); else moChonLink(c); };   // anh: xem chi tiet; con lai: copy
   return row;
+}
+
+/* ---- Chi tiet mot concept ---- So theo ngay co tu 02/12/2026 (d-..-c-<ten>), tach tung nut tu 04/12 (d-..-k-<nut>-<ten>).
+   Ngay truoc 02/12 khong co so -> khong ve (khong coi la 0). */
+let ctCon = null, ctKy = 7;
+const CT_TU = new Date(2026, 11, 2);
+function moChiTiet(c){
+  ctCon=c;
+  $('ctHead').innerHTML = `<img src="${esc(c.image||ANH_TRONG)}" alt="" onerror="this.src='${ANH_TRONG}'">
+    <span><b>${esc(c.title)}</b><small>${esc([nhanDang(c.dang), c.model].filter(Boolean).join(' · ')) || '—'}</small></span>`;
+  $('ctOverlay').classList.add('show');
+  veChiTiet();
+}
+function dongChiTiet(){ ctCon=null; $('ctOverlay').classList.remove('show'); }
+$('ctOverlay').addEventListener('click', e=>{ if(e.target===$('ctOverlay')) dongChiTiet(); });
+$('ctCopy').onclick = ()=>{ const c=ctCon; dongChiTiet(); if(c) moChonLink(c); };
+$('ctKy').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  ctKy=+b.dataset.v; $('ctKy').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); veChiTiet();
+});
+
+function veChiTiet(){
+  if(!ctCon) return;
+  const slug=idConcept(ctCon.title).slice(2,62), nay=new Date(), ngay=[], nut={}; let thieu=null;
+  for(let i=ctKy-1;i>=0;i--){
+    const d=new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-i);
+    if(d<CT_TU) continue;
+    const k=maNgay(d), dl=tkDu[k.slice(2,9)];
+    if(!dl){ thieu=k.slice(2,9); continue; }
+    ngay.push({ d, n:(dl.muc[`${k}-c-${slug}`]||{}).n||0 });
+    for(const x in TK_NUT){ const v=(dl.muc[`${k}-k-${x}-${slug}`]||{}).n||0; if(v) nut[x]=(nut[x]||0)+v; }
+  }
+  const hop=$('ctNoiDung');
+  if(thieu){ hop.innerHTML='<div class="tk-trong">Đang tải số liệu…</div>'; if(tkDu[thieu]===undefined) napThang(thieu); return; }
+  const tong=ngay.reduce((s,x)=>s+x.n,0);
+  const ngan=d=>String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+  const tu=ngay.length ? ngan(ngay[0].d) : '';
+
+  /* Bieu do duong: truc ngang du ctKy ngay, so nam ben phai nhu GA4 */
+  const W=Math.max(260, Math.min(460, (hop.clientWidth||340)-18)), H=150, T=10, B=20, R=30, L=14;
+  const buoc=Math.max(1, Math.ceil(Math.max(...ngay.map(x=>x.n), 1)/3)), dinh=buoc*3;
+  const dau=new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-ctKy+1);
+  const X=d=>L+Math.round((d-dau)/864e5)*(W-L-R)/(ctKy-1);
+  const Y=n=>T+(H-T-B)*(1-n/dinh);
+  const diem=ngay.map(x=>({ ...x, x:X(x.d), y:Y(x.n) }));
+  const duong=diem.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('');
+  const nhanX=[]; for(let i=ctKy-1;i>=0;i-=(ctKy===7?1:7)) nhanX.push(new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-i));
+  const bieu=`<div class="ct-bieu"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lượt copy theo ngày: ${diem.map(p=>ngan(p.d)+' '+p.n).join(', ')}">
+    ${[0,1,2,3].map(i=>`<line class="ct-luoi" x1="${L}" x2="${W-R}" y1="${Y(i*buoc)}" y2="${Y(i*buoc)}"/><text x="${W}" y="${Y(i*buoc)+3.5}" text-anchor="end">${i*buoc}</text>`).join('')}
+    ${nhanX.map(d=>`<text x="${X(d)}" y="${H-4}" text-anchor="middle">${ngan(d)}</text>`).join('')}
+    ${diem.length>1 ? `<path class="ct-nen" d="${duong}L${diem[diem.length-1].x} ${Y(0)}L${diem[0].x} ${Y(0)}Z"/><path class="ct-duong" d="${duong}"/>` : ''}
+    <line class="ct-giong" y1="${T}" y2="${Y(0)}" visibility="hidden"/>
+    ${diem.map(p=>`<circle class="ct-cham" cx="${p.x}" cy="${p.y}" r="${ctKy===7?3.5:2.5}"/>`).join('')}
+  </svg></div>`;
+
+  const xep=Object.entries(nut).sort((a,b)=>b[1]-a[1]), coNut=xep.reduce((s,x)=>s+x[1],0), max=xep.length?xep[0][1]:1;
+  const thanh = xep.length
+    ? `<div class="tk-the"><div class="tk-nhom">${xep.map(([k,v])=>`<span class="ten">${TK_NUT[k]}</span><span class="ray"><i style="width:${Math.max(2,Math.round(v/max*100))}%"></i></span><span class="so">${v} · ${Math.round(v/coNut*100)}%</span>`).join('')}</div></div>`
+    : '<div class="tk-trong">Chưa có số theo từng nút.</div>';
+  const chuaRo=Math.max(0, tong-coNut);
+
+  hop.innerHTML=`<div class="ct-so"><b></b><span></span></div>${bieu}
+    <div class="ct-dau">Copy nút nào nhiều</div>${thanh}
+    ${chuaRo ? `<p class="tk-ghi-chu">${chuaRo} lượt trước khi app đếm từng nút (04/12/2026) nên không tách được.</p>` : ''}
+    ${dau<CT_TU ? '<p class="tk-ghi-chu">Số theo ngày bắt đầu từ 02/12/2026.</p>' : ''}`;
+
+  /* Con so lon: tong ca ky; re chuot / cham vao bieu do thi hien so cua ngay do */
+  const so=hop.querySelector('.ct-so b'), chu=hop.querySelector('.ct-so span'), svg=hop.querySelector('svg'), giong=svg.querySelector('.ct-giong');
+  const veTong=()=>{ so.textContent=tong; chu.textContent='lượt copy'+(tu ? ` · từ ${tu} đến hôm nay` : ''); giong.setAttribute('visibility','hidden'); };
+  const chi=e=>{
+    if(!diem.length) return;
+    const r=svg.getBoundingClientRect(), x=(e.clientX-r.left)*W/r.width;
+    const p=diem.reduce((a,b)=>Math.abs(b.x-x)<Math.abs(a.x-x)?b:a);
+    so.textContent=p.n; chu.textContent='lượt copy · '+p.d.toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit'});
+    giong.setAttribute('x1',p.x); giong.setAttribute('x2',p.x); giong.setAttribute('visibility','visible');
+  };
+  svg.addEventListener('pointermove', chi); svg.addEventListener('pointerdown', chi);
+  svg.addEventListener('pointerleave', e=>{ if(e.pointerType==='mouse') veTong(); });
+  veTong();
 }
 
 function renderThongKe(){
@@ -4416,7 +4523,7 @@ function moChonLink(c){
 }
 function dongChonLink(){ lkOverlay.classList.remove('show'); }
 
-document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeOptions(); closeModal(); closePin(); closeFill(); dongChonLoai(); dongBaoGia(); dongChonLink(); dongChonCon(); } });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ closeOptions(); closeModal(); closePin(); closeFill(); dongChonLoai(); dongBaoGia(); dongChonLink(); dongChonCon(); dongChiTiet(); } });
 
 /* Nut x xoa nhanh trong o tim: hien khi co chu, bam la xoa va giu con tro trong o */
 document.querySelectorAll('.search-wrap').forEach(w=>{
