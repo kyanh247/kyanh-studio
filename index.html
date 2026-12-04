@@ -592,6 +592,17 @@
   .tk-cot:hover i, .tk-cot:focus-visible i { background: var(--gold-dark); }
   .tk-cot em { position: absolute; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 0.6rem; font-weight: 700; color: var(--ink-dark); white-space: nowrap; pointer-events: none; }
   .tk-truc { display: flex; gap: 2px; margin-top: 0.35rem; }
+  /* Dien thoai: cot hep, so tren cot viet doc cho khoi de nhau */
+  @media (max-width: 640px) {
+    .tk-ngay { height: 142px; padding-top: 1.6rem; }
+    .tk-cot em { writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); font-size: 0.54rem; line-height: 1; }
+  }
+  /* Hom nay / 3 ngay / 7 ngay (04/12) */
+  .tk-moc { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; padding-bottom: 0.75rem; margin-bottom: 0.4rem; border-bottom: 1px solid rgba(139,129,120,0.15); }
+  .tk-moc > div + div { border-left: 1px solid rgba(139,129,120,0.15); }
+  .tk-moc b { display: block; font-family: 'Playfair Display', serif; font-size: 1.25rem; line-height: 1.15; color: var(--ink-dark); }
+  .tk-moc span { display: block; margin-top: 0.15rem; font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .tk-moc small { display: block; margin-top: 0.1rem; font-size: 0.62rem; color: var(--muted); }
   .tk-truc span { flex: 1 1 0; text-align: center; font-size: 0.54rem; color: var(--muted); white-space: nowrap; }
   .tk-truc span.nay { color: var(--ink-dark); font-weight: 700; }
   /* Gui gia tung ngay (20/11): cot chong 2 tong vang dong — Facebook dam (duoi), TikTok nhat (tren) */
@@ -3103,6 +3114,23 @@ function renderThongKe(){
     el.appendChild(k);
   };
   const trong=t=>`<div class="tk-trong">${t}</div>`;
+  /* Hom nay / 3 ngay / 7 ngay, tinh ca hom nay (Ky Anh xin 04/12). Chi hien khi xem thang hien tai;
+     dau thang thi tai them thang truoc de du ngay. lay(du, ma ngay) -> so cua mot ngay. */
+  const ymTruoc = maNgay(new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-6)).slice(2,9);
+  if(laThangNay && ymTruoc!==ym && tkDu[ymTruoc]===undefined) napThang(ymTruoc);
+  const moc=(lay, phu)=>{
+    if(!laThangNay) return '';
+    return `<div class="tk-moc">${[1,3,7].map(soNgay=>{
+      let tong=0, chot=0, thieu=false;
+      for(let i=0;i<soNgay;i++){
+        const k=maNgay(new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-i)), dl=tkDu[k.slice(2,9)];
+        if(!dl){ thieu=true; break; }
+        tong+=lay(dl, k); chot+=(dl.chot && dl.chot[k.slice(2)]) || 0;
+      }
+      const ghiChu = thieu ? '' : [soNgay>1 ? `TB ${Math.round(tong/soNgay)}/ngày` : '', phu==='chot' && chot ? `chốt ${chot}` : ''].filter(Boolean).join(' · ');
+      return `<div><b>${thieu?'…':tong}</b><span>${soNgay===1?'Hôm nay':soNgay+' ngày'}</span><small>${ghiChu||'&nbsp;'}</small></div>`;
+    }).join('')}</div>`;
+  };
 
   /* 1. Ba o so */
   them(`<div class="tk-o">
@@ -3122,13 +3150,12 @@ function renderThongKe(){
   const tongChot = gia.reduce((s,x)=>s+(x.chot||0),0);
   khoi('Gửi giá từng ngày', [maxGia ? `${tongF+tongT} lượt` : '', tongChot ? `chốt ${tongChot} lịch` : ''].filter(Boolean).join(' · '), maxGia
     ? `<div class="tk-the">
+         ${moc((dl,k)=>((dl.muc[k+'-gfb']||{}).n||0) + ((dl.muc[k+'-gtt']||{}).n||0), 'chot')}
          <div class="tk-ngay">${gia.map((x,i)=>{
             const cao=x.n ? Math.max(3, Math.round(x.n/maxGia*100)) : 0;
-            /* chi ghi so len cot cao nhat va cot hom nay — ghi het thi roi mat */
-            const ghiSo = x.n && (x.n===maxGia || i===iNay);
             const meo = `${x.d.toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit'})}: ${x.n} lượt gửi giá (Facebook ${x.f} · TikTok ${x.t})${x.chot!=null ? ' · chốt '+x.chot : ''}`;
             return `<button type="button" class="tk-cot" data-meo="${meo}" aria-label="${meo}">
-              ${ghiSo?`<em style="bottom:calc(${cao}% + 3px)">${x.n}</em>`:''}<span class="tk-chong" style="height:${cao}%">${x.t?`<b class="t" style="flex:${x.t}"></b>`:''}${x.f?`<b class="f" style="flex:${x.f}"></b>`:''}</span></button>`;
+              ${x.n?`<em style="bottom:calc(${cao}% + 3px)">${x.n}</em>`:''}<span class="tk-chong" style="height:${cao}%">${x.t?`<b class="t" style="flex:${x.t}"></b>`:''}${x.f?`<b class="f" style="flex:${x.f}"></b>`:''}</span></button>`;
          }).join('')}</div>
          <div class="tk-truc">${gia.map((x,i)=>`<span class="${i===iNay?'nay':''}">${(i===0||(i+1)%5===0||i===iNay)?(i+1):''}</span>`).join('')}</div>
          <div class="tk-chu-giai"><span><b class="f"></b>Facebook ${tongF}</span><span><b class="t"></b>TikTok ${tongT}</span></div>
@@ -3138,12 +3165,11 @@ function renderThongKe(){
   /* 2a. Luot copy tung ngay (moi lan copy, mau + concept) — Ky Anh xin hien lai ben duoi bieu do gui gia (20/11) */
   khoi('Lượt copy từng ngày', maxNgay ? `nhiều nhất ${maxNgay} lượt/ngày` : '', maxNgay
     ? `<div class="tk-the">
+         ${moc((dl,k)=>dl.ngay[k]||0)}
          <div class="tk-ngay">${ngay.map((x,i)=>{
             const cao=x.n ? Math.max(3, Math.round(x.n/maxNgay*100)) : 0;
-            /* chi ghi so len cot cao nhat va cot hom nay — ghi het thi roi mat */
-            const ghiSo = x.n && (x.n===maxNgay || i===iNay);
             return `<button type="button" class="tk-cot" data-meo="${x.d.toLocaleDateString('vi-VN',{weekday:'short',day:'2-digit',month:'2-digit'})}: ${x.n} lượt" aria-label="${x.d.toLocaleDateString('vi-VN')}: ${x.n} lượt copy">
-              ${ghiSo?`<em style="bottom:calc(${cao}% + 3px)">${x.n}</em>`:''}<i style="height:${cao}%"></i></button>`;
+              ${x.n?`<em style="bottom:calc(${cao}% + 3px)">${x.n}</em>`:''}<i style="height:${cao}%"></i></button>`;
          }).join('')}</div>
          <div class="tk-truc">${ngay.map((x,i)=>`<span class="${i===iNay?'nay':''}">${(i===0||(i+1)%5===0||i===iNay)?(i+1):''}</span>`).join('')}</div>
        </div>`
