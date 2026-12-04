@@ -603,6 +603,9 @@
   .tk-moc b { display: block; font-family: 'Playfair Display', serif; font-size: 1.25rem; line-height: 1.15; color: var(--ink-dark); }
   .tk-moc span { display: block; margin-top: 0.15rem; font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
   .tk-moc small { display: block; margin-top: 0.1rem; font-size: 0.62rem; color: var(--muted); }
+  .xh-nut { font-size: 0.62rem; color: var(--muted); line-height: 1.5; }
+  .xh-nut b { color: var(--gold-dark); font-weight: 700; }
+  .xh-nut span { white-space: nowrap; }
   /* Concept tu van nhieu: nut chon Hom nay / 3 ngay / 7 ngay (04/12) */
   .tk-ky { max-width: 22rem; margin: 0 auto 0.6rem; }
   .tk-truc span { flex: 1 1 0; text-align: center; font-size: 0.54rem; color: var(--muted); white-space: nowrap; }
@@ -1480,7 +1483,7 @@ function tangKenh(k){
   if (tkDu[ym]) { const m = tkDu[ym]; m.muc[id] = { n: ((m.muc[id]||{}).n||0) + 1, at: Date.now() }; }
   congChung(id);
 }
-function tangDem(id){
+function tangDem(id, nut){   // nut: nut vua bam cua concept (web / fb / tt / gfb / gtt)
   if(!demDuocCong(id)) return false;   // bam lon 2 lan / bam loan -> khong cong vao bo dem
   const d = demCopy[id] || { n: 0 };
   demCopy[id] = { n: d.n + 1, at: Date.now() };
@@ -1501,6 +1504,12 @@ function tangDem(id){
     const kn = `${ngay}-c-${id.slice(2, 62)}`;
     if (tkDu[ym]) tkDu[ym].muc[kn] = { n: ((tkDu[ym].muc[kn]||{}).n||0) + 1, at: Date.now() };
     congChung(kn);
+    // 04/12 (Ky Anh): dem rieng tung nut cua concept theo ngay "d-YYYY-MM-DD-k-<nut>-<ten>"
+    if (nut) {
+      const kk = `${ngay}-k-${nut}-${id.slice(2, 62)}`;
+      if (tkDu[ym]) tkDu[ym].muc[kk] = { n: ((tkDu[ym].muc[kk]||{}).n||0) + 1, at: Date.now() };
+      congChung(kk);
+    }
   }
   if (activeView==='thongke') renderThongKe();
   return true;
@@ -3082,7 +3091,10 @@ const tkDoiThang = ()=>{ tkChon.m = +$('tkThangChon').value; tkChon.y = +$('tkNa
 $('tkThangChon').addEventListener('change', tkDoiThang);
 $('tkNamChon').addEventListener('change', tkDoiThang);
 
-function dongConcept(c, n, max, i){
+const TK_NUT = { gfb:'Giá FB', gtt:'Giá TikTok', web:'Website', fb:'Link FB', tt:'Link TikTok' };
+function dongConcept(c, n, max, i, nut){   // nut: { gfb:12, web:3 } -> ve them dong chi tiet, nut copy nhieu dung truoc
+  const chiTiet = Object.entries(nut||{}).filter(x=>TK_NUT[x[0]]).sort((a,b)=>b[1]-a[1])
+    .map(([k,v])=>`<span>${TK_NUT[k]} <b>${v}</b></span>`).join(' · ');
   const row=document.createElement('button'); row.type='button';
   row.className='xh-row'+(i<3?' xh-top':'');
   row.setAttribute('aria-label',`Hạng ${i+1}: ${c.title}, ${n} lần — bấm để chọn link`);
@@ -3092,6 +3104,7 @@ function dongConcept(c, n, max, i){
     <span class="xh-giua">
       <span class="xh-ten">${esc(c.title)}</span>
       <span class="xh-loai">${esc([nhanDang(c.dang).split(' - ')[0], c.model].filter(Boolean).join(' · '))}</span>
+      ${chiTiet ? `<span class="xh-nut">${chiTiet}</span>` : ''}
       <span class="xh-thanh"><i style="width:${Math.max(4,Math.round(n/max*100))}%"></i></span>
     </span>
     <span class="xh-so">${n}<small>lần</small></span>`;
@@ -3166,12 +3179,17 @@ function renderThongKe(){
   /* 1b. Concept tu van nhieu: hom nay / 3 ngay / 7 ngay (Ky Anh 04/12). Dem moi lan copy link hoac gia cua concept,
      lay tu ban ghi "d-YYYY-MM-DD-c-<ten>" (co tu 02/12/2026). Chi hien khi xem thang hien tai. */
   if(laThangNay){
-    const tong={}; let thieu=false;
+    const tong={}, theoNut={}; let thieu=false;
     for(let i=0;i<tkKy;i++){
       const k=maNgay(new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-i)), dl=tkDu[k.slice(2,9)];
       if(!dl){ thieu=true; break; }
       const dau=k+'-c-';
       for(const ma in dl.muc){
+        if(ma.startsWith(k+'-k-')){   // chi tiet tung nut: d-..-k-<nut>-<ten>
+          const duoi=ma.slice(k.length+3), j=duoi.indexOf('-'), o=theoNut[duoi.slice(j+1)] || (theoNut[duoi.slice(j+1)]={});
+          o[duoi.slice(0,j)]=(o[duoi.slice(0,j)]||0)+dl.muc[ma].n;
+          continue;
+        }
         if(!ma.startsWith(dau)) continue;
         const slug=ma.slice(dau.length), o=tong[slug] || (tong[slug]={ n:0, at:0 });
         o.n+=dl.muc[ma].n; o.at=Math.max(o.at, dl.muc[ma].at);
@@ -3189,7 +3207,7 @@ function renderThongKe(){
     else if(!ds.length) hop.insertAdjacentHTML('beforeend', trong('Chưa copy concept nào '+tenKy+'.'));
     else {
       const bang=document.createElement('div'); bang.className='xh-list';
-      (tkMoHet.ky ? ds : ds.slice(0,5)).forEach((x,i)=>bang.appendChild(dongConcept(x.c, tong[x.k].n, tong[ds[0].k].n, i)));
+      (tkMoHet.ky ? ds : ds.slice(0,5)).forEach((x,i)=>bang.appendChild(dongConcept(x.c, tong[x.k].n, tong[ds[0].k].n, i, theoNut[x.k])));
       hop.appendChild(bang);
       if(ds.length>5){
         const b=document.createElement('button'); b.type='button'; b.className='tk-xem-het';
@@ -3200,6 +3218,8 @@ function renderThongKe(){
     }
     if(new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-tkKy+1) < new Date(2026, 11, 2))
       hop.insertAdjacentHTML('beforeend', '<p class="tk-ghi-chu">Concept bắt đầu đếm theo ngày từ 02/12/2026 nên chưa đủ '+tkKy+' ngày.</p>');
+    if(new Date(nay.getFullYear(), nay.getMonth(), nay.getDate()-tkKy+1) < new Date(2026, 11, 5))
+      hop.insertAdjacentHTML('beforeend', '<p class="tk-ghi-chu">Chi tiết từng nút bắt đầu đếm từ 04/12/2026, lượt trước đó không tách được.</p>');
     khoi('Concept tư vấn nhiều', thieu || !tongKy ? '' : tongKy+' lượt', hop);
   }
 
@@ -4384,7 +4404,7 @@ function moChonLink(c){
         b.classList.add('vua-copy');
         b.querySelector('.lk-phu').textContent = '✓ Đã copy';   // hang Link: ten truot len, chu nay hien ra duoi (CSS .lk-link .vua-copy)
         showToast('Đã copy ' + n.nhan + ' — ' + c.title);
-        if(tangDem(idConcept(c.title))){   // chi dem kenh khi luot nay duoc cong (khong phai bam lon 2 lan)
+        if(tangDem(idConcept(c.title), n.id)){   // chi dem kenh khi luot nay duoc cong (khong phai bam lon 2 lan)
           tangKenh({ fb:'fb', gfb:'fb', tt:'tt', gtt:'tt' }[n.id] || 'chung');   // Website gui duoc cho ca hai ben
           if(n.id==='gfb' || n.id==='gtt') demGuiGia(n.id, idConcept(c.title));
         }
