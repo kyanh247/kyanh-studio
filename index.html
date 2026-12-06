@@ -1561,6 +1561,22 @@ function demGuiGia(k, idCon){
   });
   if (activeView==='thongke') renderThongKe();
 }
+/* 06/12 (Ky Anh duyet qua phien Ads): dem "chot lich" THEO CONCEPT de doi chieu voi Meta (Meta hay ghi cong don cho quang cao bam sau cung).
+   Moi lan copy tin Chot lich: moi concept co ten trong form +1 vao "d-YYYY-MM-DD-chot-c-<ten concept, cat 60 ky tu>" (cung kieu slug voi d-..-c-<ten>).
+   Chi dem lan copy, khong luu ten/SDT khach. Khong dung "-c-" ngay sau ngay nen Report va KAS Center (tu_van.py) khong doc nham.
+   Lot Rules ^[cd]-[a-z0-9-]{1,80}$ (dai nhat 80 ky tu). Khong doi khoa d-..-chot / chotlich. */
+function demChotConcept(){
+  if(!demDuocCong('tpl-chot-c')) return;
+  const ngay = maNgay(new Date()), ym = ngay.slice(2, 9), da = new Set();
+  document.querySelectorAll('#clFields .cl-group').forEach(g=>{
+    const i = [...g.querySelectorAll('.cl-in[data-scope="block"]')].find(clLaOConcept);
+    const slug = idConcept((i?.value||'').trim()).slice(2, 62);
+    if(!slug || da.has(slug)) return; da.add(slug);
+    const id = `${ngay}-chot-c-${slug}`;
+    if (tkDu[ym]) tkDu[ym].muc[id] = { n: ((tkDu[ym].muc[id]||{}).n||0) + 1, at: Date.now() };
+    congChung(id);
+  });
+}
 function demTemplate(loai){
   if(!demDuocCong('tpl-'+loai)) return;
   const id = maNgay(new Date()) + '-' + loai;   // vd: d-2026-11-08-chot
@@ -4261,7 +4277,7 @@ function chonXung(v){ datXung(v); if(clState) clCapNhat(); if($('bqXem').value) 
 datXung(xungKhach);
 $('clLamMoi').onclick = ()=>{ if(confirm('Xoá hết thông tin đang điền?')) clMo(); };
 /* tangDem: the "Xac nhan buoi chup" da an o Rep nhanh nhung Report van dem qua nut Copy nay (09/11) */
-$('clCopy').onclick = async()=>{ if(await copyText($('clXem').value)){ if(clState?.item){ addRecent(clState.item.id); tangDem(clState.item.id); } demTemplate('chot'); showToast('Đã copy tin chốt lịch'); } else showToast('Không copy được — thử lại nhé', true); };   // khong dung lai tin truoc khi copy -> giu nguyen chu Ky Anh sua tay
+$('clCopy').onclick = async()=>{ if(await copyText($('clXem').value)){ if(clState?.item){ addRecent(clState.item.id); tangDem(clState.item.id); } demTemplate('chot'); demChotConcept(); showToast('Đã copy tin chốt lịch'); } else showToast('Không copy được — thử lại nhé', true); };   // khong dung lai tin truoc khi copy -> giu nguyen chu Ky Anh sua tay
 
 /* Copy anh luu y: ve anh (giu kich thuoc goc) ra PNG roi ghi vao clipboard.
    Clipboard chi nhan 1 anh -> "copy ca 2" la ghep doc thanh 1 anh. */
