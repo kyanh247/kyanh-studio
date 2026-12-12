@@ -175,7 +175,7 @@
   .lk-size-kq { display: inline-block !important; margin-top: 0.3rem !important; padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 700; }
 
   /* Chip dang concept: bam truc tiep, khoi mo dropdown (Ky Anh 02/11) */
-  .lc-dang-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 1rem; }
+  .lc-dang-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0 0 1rem; }   /* 12/12 Ky Anh: chip canh giua */
   .lc-dang-chip { padding: 0.4rem 0.8rem; font-family: 'Montserrat', sans-serif; font-size: 0.72rem; font-weight: 500; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
   .lc-dang-chip:hover { border-color: var(--gold); color: var(--gold-dark); }
   .lc-dang-chip.active { background: var(--gold); border-color: var(--gold); color: #fff; font-weight: 600; }
@@ -3648,6 +3648,8 @@ function renderLinks(){
     let g = conLai.filter(c=>c.dang===d.id);
     // 03/12 Ky Anh: RIENG nhom Chan dung, Portraits Collection dung truoc Ice Gaze va cac bo khac (khoi Ghim giu nguyen)
     if(d.id==='portrait' && !q){ const la = c=>/^portraits collection/i.test(String(c.title||'').trim()); g = g.filter(la).concat(g.filter(c=>!la(c))); }
+    // 12/12 Ky Anh: RIENG nhom Tet, cac bo Tam Sac dung truoc (so lon -> nho nhu xepSoLon da xep san)
+    if(d.id==='holiday' && !q){ const ts = c=>/^tam sac\b/i.test(String(c.title||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'')); g = g.filter(ts).concat(g.filter(c=>!ts(c))); }
     g = xepSize(g);
     if(g.length) nhom.push({ nhan:d.nhan, ds:g });
   });
