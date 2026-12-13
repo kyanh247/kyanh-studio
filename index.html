@@ -187,6 +187,17 @@
   .cbg-tab.active { background: #fff; color: var(--gold-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   @media (max-width: 380px) { #viewBaoGia .cbg-tab { font-size: 0.74rem; padding: 0.5rem 0.2rem; } }
   /* Tab Nhac lich (01/12): nut chon kieu nhac + danh xung */
+  /* Danh sach cho vao CRM (13/12): moi khach 1 dong, tich thi ghi sang KAS Mini CRM */
+  .cho-ds { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+  .cho-dong { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.7rem 0.8rem; background: #fff; border: 1px solid rgba(184,149,110,0.3); border-radius: 12px; }
+  .cho-dong.da { opacity: 0.6; }
+  .cho-dong input[type=checkbox] { width: 20px; height: 20px; margin-top: 0.1rem; accent-color: var(--gold); flex: none; }
+  .cho-nd { flex: 1; min-width: 0; font-size: 0.82rem; color: var(--ink); line-height: 1.5; }
+  .cho-nd b { font-weight: 700; }
+  .cho-nd small { display: block; color: var(--muted); font-size: 0.72rem; }
+  .cho-nd .cho-kiem { color: #b0452f; }
+  .cho-bo { flex: none; border: 0; background: none; color: var(--muted); font-size: 0.72rem; cursor: pointer; padding: 0.2rem 0.3rem; }
+  .cho-bo:hover { color: var(--gold-dark); }
   .nl-chon { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .nl-chon button { flex: 1 1 0; min-width: 0; padding: 0.55rem 0.4rem; font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid rgba(184,149,110,0.35); border-radius: 10px; cursor: pointer; transition: all 0.15s ease; }
   .nl-chon button:hover { color: var(--gold-dark); border-color: var(--gold); }
@@ -930,6 +941,11 @@
             <button type="button" class="btn-primary" id="clCopy">Copy tin nhắn</button>
           </div>
         </div>
+      </div>
+
+      <div id="clChoHop" hidden>
+        <div class="bq-muc">Danh sách chờ vào CRM <span class="bq-muc-phu">(tích để đưa khách vào KAS Mini CRM)</span></div>
+        <div class="cho-ds" id="clChoDs"></div>
       </div>
 
       <!-- Anh gui kem sau khi chot lich: moi anh 2 nut (Copy / Tai) — thu tu: luu y VN -> tieng Anh -> gia -->
@@ -4301,14 +4317,154 @@ $('clTocPhim').onchange = clCapNhat;
 function chonXung(v){ datXung(v); if(clState) clCapNhat(); if($('bqXem').value) bqCapNhat(); if($('nlXem').value) nlCapNhat(); }
 ['clXung','bqXung'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>chonXung(b.dataset.v)));
 datXung(xungKhach);
-$('clLamMoi').onclick = ()=>{ if(confirm('Xoá hết thông tin đang điền?')){ clMo(); datNoiChot(''); } };
+$('clLamMoi').onclick = ()=>{ if(confirm('Xoá hết thông tin đang điền?')){ clMo(); datNoiChot(''); clChotId = ''; } };
 /* 13/12 (Ky Anh qua phien Ads): "Chot o dau" Messenger/Zalo/TikTok/Instagram — chi de dem, KHONG chen vao tin gui khach.
    Bam lai nut dang chon thi bo chon. Khong nho qua lan sau (moi khach chot o noi khac nhau). */
 let clNoiChot = '';
 function datNoiChot(v){ clNoiChot = v; $('clNoi').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===v))); }
 $('clNoi').querySelectorAll('button').forEach(b=>b.onclick=()=>datNoiChot(clNoiChot===b.dataset.v ? '' : b.dataset.v));
 /* tangDem: the "Xac nhan buoi chup" da an o Rep nhanh nhung Report van dem qua nut Copy nay (09/11) */
-$('clCopy').onclick = async()=>{ if(await copyText($('clXem').value)){ if(clState?.item){ addRecent(clState.item.id); tangDem(clState.item.id); } demTemplate('chot'); demChotConcept(); demChotNoi(); showToast('Đã copy tin chốt lịch'); } else showToast('Không copy được — thử lại nhé', true); };   // khong dung lai tin truoc khi copy -> giu nguyen chu Ky Anh sua tay
+$('clCopy').onclick = async()=>{ if(await copyText($('clXem').value)){ if(clState?.item){ addRecent(clState.item.id); tangDem(clState.item.id); } demTemplate('chot'); demChotConcept(); demChotNoi(); choLuu(); showToast('Đã copy tin chốt lịch'); } else showToast('Không copy được — thử lại nhé', true); };   // khong dung lai tin truoc khi copy -> giu nguyen chu Ky Anh sua tay
+
+
+/* ===== Danh sach cho vao KAS Mini CRM (Ky Anh duyet 13/12/2026) =====
+   Copy tin Chot lich -> 1 dong cho NGAY TRONG REPLY (chi luu tren may nay, chua gui di dau). Ky Anh sua o Reply neu khach doi, copy lai thi dong cua tin do duoc cap nhat
+   (giu ngay tao dau tien). TICH moi ghi sang CRM, bang tai khoan Supabase rieng chi-duoc-THEM (ham RPC them_khach_chot, ko doc/sua duoc CRM).
+   Mat khau do Ky Anh tu go 1 lan; Reply khong luu mat khau, chi giu phien. Khong gui SDT (CRM de trong). Tinh nang: App/KAS-MiniCRM/supabase/reply-chot-khach.sql */
+const CHO_KEY = 'kyanh-reply-chot-cho';
+const CRM_URL = 'https://rxzgnohebyiqskxoxueq.supabase.co', CRM_KEY = 'sb_publishable_ptxzWkH8um00JjIoCpgFmQ_RVkDzSmu', CRM_EMAIL = 'reply-chot@kyanh.studio';
+let clChotId = '';
+function choDoc(){ try { const a = JSON.parse(LS.get(CHO_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } }
+function choGhi(a){ LS.set(CHO_KEY, JSON.stringify(a.slice(0, 200))); }
+const choNgayISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+/* "15h30 - 5/11/2026" (go tay trong khoi concept) -> Date, khong doc duoc thi null */
+function choDocNgayGio(t){
+  const m = String(t||'').match(/(\d{1,2})\s*h\s*(\d{0,2}).*?(\d{1,2})\/(\d{1,2})\/(\d{4})/i); if(!m) return null;
+  const d = new Date(+m[5], +m[4]-1, +m[3], +m[1], +(m[2]||0)); return isNaN(d.getTime()) ? null : d;
+};
+/* Thu thap tu form dang dien. Khong doc duoc truong nao thi BO truong do va ghi "CAN KIEM" vao note (CRM khong nhan 0/null). */
+function choThuThap(){
+  const kiem = [], note = [];
+  const common = {}, ngayGio = [];
+  $('clFields').querySelectorAll('.cl-in[data-scope="common"]').forEach(inp=>{
+    if(inp.dataset.kieu==='datetime'){ if(inp.dataset.val){ const d = new Date(inp.dataset.val); if(!isNaN(d.getTime())) ngayGio.push(d); } }
+    else common[inp.dataset.label] = inp.value.trim();
+  });
+  const ten = (Object.entries(common).find(([k])=>/tên/i.test(k)) || [,''])[1];
+  const concepts = [];
+  document.querySelectorAll('#clFields .cl-group').forEach((g,gi)=>{
+    const o = {}; g.querySelectorAll('.cl-in[data-scope="block"]').forEach(i=>{ o[i.dataset.label] = i.value.trim(); });
+    const cin = [...g.querySelectorAll('.cl-in[data-scope="block"]')].find(clLaOConcept);
+    const tc = (cin?.value || '').trim();
+    if(tc) concepts.push(tc);
+    const kd = Object.entries(o).find(([k])=>laNgayGio(k)); if(kd && kd[1]){ const d = choDocNgayGio(kd[1]); if(d) ngayGio.push(d); else kiem.push('giờ chụp concept '+(gi+1)); }
+    const khac = Object.entries(CL_MAC_DINH).filter(([k,v])=> o[k] && o[k] !== v).map(([k])=>`${k}: ${o[k]}`);
+    const phu = [...g.querySelectorAll('.cl-chip[aria-pressed="true"]')].map(b=>BQ_PHU.find(p=>p.id===b.dataset.phu)?.ghi).filter(Boolean);
+    if(khac.length || phu.length) note.push(`${tc || 'Concept '+(gi+1)}: ${[...khac, ...phu.map(x=>'phụ thu '+x)].join('; ')}`);
+  });
+  ngayGio.sort((a,b)=>a-b);
+  const tong = tinhBT(common['Tổng chi phí']), coc = tinhBT(common['Đã cọc']);
+  let giam = 0; const kieu = $('clGiamKieu')?.value || '';
+  if(kieu==='10'){ const gs = [...document.querySelectorAll('#clFields .cl-group')].map(g=>+([...g.querySelectorAll('.cl-in[data-scope="block"]')].find(clLaOConcept)?.dataset.gia||0)).filter(n=>n>0).sort((a,b)=>a-b); if(gs.length) giam = Math.round(gs[0]*0.1/1000)*1000; }
+  else if(kieu==='tay') giam = bqSoTien($('clGiamTay')?.value) || 0;
+  if(giam) note.push(`Đã giảm ${bqTien(giam)}đ (tổng bên dưới đã trừ)`);
+  const gia = tong > 0 ? tong - giam : NaN;
+  if(ngayGio.length > 1) note.push('Các buổi chụp khác: ' + ngayGio.slice(1).map(d=>dinhDangNgayGio(choNgayISO(d)+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))).join('; '));
+  if(!ngayGio.length) kiem.push('ngày giờ chụp');
+  if(!(gia > 0)) kiem.push('tổng chi phí');
+  if(isNaN(coc)) kiem.push('tiền cọc');
+  if(!concepts.length) kiem.push('concept');
+  const noi = clNoiChot === 'mess' ? 'Facebook' : clNoiChot === 'zalo' ? 'Zalo' : '';
+  if(!clNoiChot) kiem.push('nơi chốt'); else if(!noi) note.push('Chốt ở ' + (clNoiChot==='tiktok' ? 'TikTok' : 'Instagram'));
+  const p = { name: ten.slice(0, 80), concepts: concepts.slice(0, 10).map(c=>c.slice(0, 120)), referralSource: noi };
+  if(ngayGio.length){ const d = ngayGio[0]; p.shootDate = choNgayISO(d); p.shootTime = String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+  if(gia > 0) p.conceptPrice = gia;
+  if(!isNaN(coc) && coc >= 0) p.depositAmount = coc;
+  if(kiem.length) note.unshift('CẦN KIỂM: ' + kiem.join(', '));
+  if(note.length) p.note = note.join('\n').slice(0, 1500);
+  return { p, kiem };
+}
+function choLuu(){
+  const { p, kiem } = choThuThap();
+  if((p.name||'').length < 2){ showToast('Chưa có tên khách nên chưa vào danh sách chờ CRM', true); return; }
+  if(!clChotId) clChotId = Math.random().toString(36).slice(2, 8) + Date.now().toString(36);
+  const ds = choDoc(), i = ds.findIndex(x=>x.id===clChotId);
+  if(i >= 0){ if(ds[i].da) return; ds[i] = { ...ds[i], p, kiem }; }          // chua tich: cap nhat noi dung, GIU ngay tao dau tien
+  else ds.unshift({ id: clChotId, tao: Date.now(), p, kiem, da: false });
+  choGhi(ds); choVe();
+}
+function choVe(){
+  const ds = choDoc(), hop = $('clChoHop'); if(!hop) return;
+  hop.hidden = !ds.length;
+  const tien = n => n > 0 ? bqTien(n) + 'đ' : '—';
+  $('clChoDs').innerHTML = ds.map(x=>{
+    const p = x.p || {}, kd = (p.shootDate ? p.shootDate.split('-').reverse().join('/') + (p.shootTime ? ' ' + p.shootTime : '') : '—');
+    return `<div class="cho-dong${x.da?' da':''}" data-id="${esc(x.id)}">
+      <input type="checkbox" ${x.da?'checked disabled':''} aria-label="Đưa vào CRM">
+      <div class="cho-nd"><b>${esc(p.name||'')}</b> · ${esc((p.concepts||[]).join(', ') || '—')}
+        <small>Chụp ${esc(kd)} · tổng ${tien(p.conceptPrice)} · cọc ${tien(p.depositAmount)}${p.referralSource ? ' · ' + esc(p.referralSource) : ''} · tạo ${new Date(x.tao).toLocaleDateString('vi-VN')}</small>
+        ${x.da ? '<small>✓ Đã vào CRM</small>' : (x.kiem||[]).length ? `<small class="cho-kiem">Thiếu: ${esc(x.kiem.join(', '))} (vẫn đưa vào được, CRM ghi "cần kiểm")</small>` : ''}</div>
+      <button type="button" class="cho-bo" title="Bỏ khỏi danh sách (không ảnh hưởng CRM)">Bỏ</button></div>`;
+  }).join('');
+  $('clChoDs').querySelectorAll('.cho-dong').forEach(row=>{
+    const id = row.dataset.id;
+    row.querySelector('.cho-bo').onclick = ()=>{ choGhi(choDoc().filter(x=>x.id!==id)); choVe(); };
+    row.querySelector('input').onchange = async e=>{
+      if(!e.target.checked) return;
+      e.target.disabled = true;
+      const kq = await choDayVaoCrm(id);
+      if(kq !== 'ok' && kq !== 'trung'){ showToast(kq, true); }
+      choVe();
+    };
+  });
+}
+let crmSb = null;
+function crmNapLib(){
+  if(window.supabase) return Promise.resolve();
+  return new Promise((ok, loi)=>{ const s = document.createElement('script'); s.src = 'assets/supabase-2.45.4.js'; s.onload = ok; s.onerror = ()=>loi(new Error('Không tải được thư viện CRM')); document.head.appendChild(s); });
+}
+function crmHoiMatKhau(){
+  return new Promise(ok=>{
+    const o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(40,32,24,.45);display:flex;align-items:center;justify-content:center;padding:1rem';
+    o.innerHTML = `<form style="background:#fff;border-radius:16px;padding:1.2rem;max-width:340px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+      <div style="font-weight:700;margin-bottom:.3rem">Nối với KAS Mini CRM</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.8rem">Tài khoản riêng của Reply, chỉ được thêm khách. Nhập một lần, máy này sẽ nhớ.</div>
+      <input class="f-input" type="email" value="${CRM_EMAIL}" autocomplete="username" style="margin-bottom:.5rem" aria-label="Email">
+      <input class="f-input" type="password" placeholder="Mật khẩu" autocomplete="current-password" aria-label="Mật khẩu" style="margin-bottom:.8rem">
+      <div class="bq-nut"><button type="button" class="btn-ghost" data-h>Huỷ</button><button type="submit" class="btn-primary">Nối</button></div></form>`;
+    document.body.appendChild(o);
+    const [em, mk] = o.querySelectorAll('input'); mk.focus();
+    const xong = v=>{ o.remove(); ok(v); };
+    o.querySelector('[data-h]').onclick = ()=>xong(null);
+    o.querySelector('form').onsubmit = e=>{ e.preventDefault(); xong(mk.value ? { email: em.value.trim(), password: mk.value } : null); };
+  });
+}
+/* Tra 'ok' | 'trung' | chu loi de bao Ky Anh */
+async function choDayVaoCrm(id){
+  const ds = choDoc(), x = ds.find(y=>y.id===id); if(!x) return 'Không thấy dòng này';
+  try {
+    await crmNapLib();
+    if(!crmSb) crmSb = window.supabase.createClient(CRM_URL, CRM_KEY);
+    let { data: { session } } = await crmSb.auth.getSession();
+    if(!session){
+      const kt = await crmHoiMatKhau(); if(!kt) return 'Chưa nối CRM nên chưa đưa vào';
+      const { error } = await crmSb.auth.signInWithPassword(kt);
+      if(error) return 'Không nối được CRM: ' + (error.message || 'sai email/mật khẩu');
+    }
+    const ngayTao = new Date(x.tao);
+    const goi = { ...x.p, id: 'chot-' + x.id, createdAt: x.tao, phone: '', bookingDate: choNgayISO(ngayTao), nguonTao: 'reply' };
+    const { data, error } = await crmSb.rpc('them_khach_chot', { p: goi });
+    if(error){
+      if(error.code === '42501') { await crmSb.auth.signOut(); return 'Sai tài khoản CRM, thử tích lại và nhập đúng mật khẩu'; }
+      return /qua nhieu/.test(error.message||'') ? 'Quá nhiều khách trong 1 phút, đợi một chút rồi tích lại' : 'CRM báo lỗi: ' + (error.message || error.code);
+    }
+    x.da = true; x.vao = Date.now(); choGhi(ds);
+    showToast(data === 'trung' ? 'Khách này đã có trong CRM từ trước' : 'Đã đưa vào CRM');
+    return data === 'trung' ? 'trung' : 'ok';
+  } catch(e){ return 'Không kết nối được CRM: ' + (e.message || e); }
+}
+choVe();
 
 /* Copy anh luu y: ve anh (giu kich thuoc goc) ra PNG roi ghi vao clipboard.
    Clipboard chi nhan 1 anh -> "copy ca 2" la ghep doc thanh 1 anh. */
