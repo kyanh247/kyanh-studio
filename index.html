@@ -94,6 +94,34 @@
     .dock.gon .dock-item { padding-top: 0.55rem; padding-bottom: 0.5rem; }
     .dock.gon .dock-item svg { width: 22px; height: 22px; }
   }
+  /* 15/12 Ky Anh: dock NOI kieu kinh mo (iOS 26 / iPhone Duo). Chi ap dung tren dien thoai (<=760px) va dien thoai nam ngang; may tinh giu nguyen.
+     (1) Doc: vien thuoc kinh mo noi cach day, cuon xuong thu nho + an chu (JS them class .gon).
+     (2) Nam ngang (thap <=480px): cot doc noi o mep phai, nhu dock ben cua iPhone Duo, luon hien chu. */
+  @media (max-width: 760px) {
+    .dock { left: 0; right: 0; margin: 0 auto; width: min(92vw, 420px); bottom: calc(0.55rem + env(safe-area-inset-bottom)); padding: 0.18rem 0.4rem; gap: 0.2rem;
+            border: 1px solid rgba(255,255,255,0.7); border-radius: 999px; background: rgba(250,249,247,0.62);
+            -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
+            box-shadow: 0 10px 30px rgba(61,53,48,0.20), 0 1px 0 rgba(255,255,255,0.8) inset, 0 0 0 1px rgba(139,129,120,0.14);
+            transition: width 0.25s ease, padding 0.22s ease; }
+    .dock.gon { width: min(74vw, 300px); }
+    .dock-item { border-radius: 999px; }
+    .dock-item::before { display: none; }
+    .dock-item.active { background: rgba(184,149,110,0.20); }
+  }
+  @media (orientation: landscape) and (max-height: 480px) {
+    .dock, .dock.gon { left: auto; right: calc(0.55rem + env(safe-area-inset-right)); top: 50%; bottom: auto; width: auto; margin: 0; transform: translateY(-50%); -webkit-transform: translateY(-50%);
+            flex-direction: column; justify-content: center; gap: 0.15rem; padding: 0.4rem 0.3rem;
+            border: 1px solid rgba(255,255,255,0.7); border-radius: 24px; background: rgba(250,249,247,0.62);
+            -webkit-backdrop-filter: blur(20px) saturate(1.7); backdrop-filter: blur(20px) saturate(1.7);
+            box-shadow: 0 10px 30px rgba(61,53,48,0.20), 0 1px 0 rgba(255,255,255,0.8) inset, 0 0 0 1px rgba(139,129,120,0.14); }
+    .dock-item { flex: none; width: 4.4rem; border-radius: 16px; padding: 0.4rem 0.2rem 0.35rem; }
+    .dock-item::before { display: none; }
+    .dock-item.active { background: rgba(184,149,110,0.20); }
+    .dock.gon .dock-item span { max-height: none; min-height: 1.1em; opacity: 1; margin-top: 0; overflow: visible; }   /* nam ngang: khong gon chu */
+    .dock.gon .dock-item { padding: 0.4rem 0.2rem 0.35rem; }
+    .dock.gon .dock-item svg { width: 20px; height: 20px; }
+    .app { padding-right: calc(6.2rem + env(safe-area-inset-right)); }
+  }
   .dock-item.active::before { background: var(--gold); }
   .dock-item.active svg { stroke-width: 2.3; }
 
