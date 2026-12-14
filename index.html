@@ -177,6 +177,8 @@
   .lk-size-kq { display: inline-block !important; margin-top: 0.3rem !important; padding: 0.15rem 0.5rem; border-radius: 6px; font-weight: 700; }
 
   /* Chip dang concept: bam truc tiep, khoi mo dropdown (Ky Anh 02/11) */
+  .lc-chip-xuong { display: none; }   /* may tinh: giu mot hang (Ky Anh 15/12); dien thoai: chip Sinh Nhat rot xuong hang 2 */
+  @media (max-width: 640px) { .lc-chip-xuong { display: block; flex-basis: 100%; height: 0; } }
   .lc-dang-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0 0 1rem; }   /* 12/12 Ky Anh: chip canh giua */
   .lc-dang-chip { padding: 0.4rem 0.8rem; font-family: var(--font-ui); font-size: 0.72rem; font-weight: 500; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
   .lc-dang-chip:hover { border-color: var(--gold); color: var(--gold-dark); }
@@ -3595,7 +3597,9 @@ $('lcFilter').innerHTML = '<option value="">Tất cả dạng</option>' +
 function veDangChips(){
   const cur = $('lcFilter').value;
   const muc = [{ id:'', nhan:'Tất cả' }, ...LC_DANG.map(d=>({ id:d.id, nhan:d.ngan || d.nhan.split(' - ')[0].trim() }))];
+  /* 15/12 Ky Anh: chip "Sinh Nhat" tro di xuong hang thu 2 (chen 1 thanh rong 100% truoc no) */
   $('lcDangChips').innerHTML = muc.map(m=>
+    (m.id==='birthday' ? '<span class="lc-chip-xuong" aria-hidden="true"></span>' : '') +
     `<button type="button" class="lc-dang-chip${m.id===cur?' active':''}" data-dang="${m.id}">${esc(m.nhan)}</button>`).join('');
   $('lcDangChips').querySelectorAll('.lc-dang-chip').forEach(b=>b.onclick=()=>{ $('lcFilter').value=b.dataset.dang; renderLinks(); });
 }
