@@ -1762,7 +1762,7 @@ function capNhatTet(){
   const con = Math.round((tetTiep - hnay)/86400000);
   bar.hidden = false;
   if(con <= 1) veDem(badge, '🌸 Ngày mai là Tết!', '🌸', 'Ngày mai', 'là Tết');
-  else veDem(badge, `🌸 Tết còn <span class="tet-so">${con}</span> ngày`, '🌸', `${con} ngày`, 'đến Tết');   // 15/12 Ky Anh: rut gon
+  else veDem(badge, `🌸 Tết: <b>${con} ngày</b>`, '🌸', `${con} ngày`, 'đến Tết');   // 15/12 Ky Anh: rut gon
 }
 
 /* ---- Dem nguoc ngay cung Mung 1 / Ram (15 am lich) — Ky Anh nho 30/11/2026 ----
@@ -1800,12 +1800,13 @@ function capNhatCung(){
   badge.classList.toggle('tet-vui', con === 0);
   if(con === 0) veDem(badge, `${muc.icon} Hôm nay ${muc.ten}`, muc.icon, 'Hôm nay', muc.ngan);
   else {
-    /* 15/12 Ky Anh chot cach ghi: "Mung 7/11 - 8 ngay nua den Ram (23/12)" (ngay > 10 thi ghi "16/11 AL" cho dung loi noi) */
+    /* 15/12 Ky Anh chot (kieu danh sach): "🌕 7/11 ÂL · Ram con 8 ngay (23/12)" */
     const tAm = thangAm.replace('L', '') + (thangAm[0] === 'L' ? ' nhuận' : '');
-    const am = ngayAm > 0 ? (ngayAm <= 10 ? `Mùng ${ngayAm}/${tAm}` : `${ngayAm}/${tAm} ÂL`) : '';
-    const amD = am ? am + ' - ' : '', amGon = am ? `${ngayAm}/${tAm} · ` : '';   // ban dien thoai bo chu "Mung" cho vua o
-    if(con === 1) veDem(badge, `${muc.icon} ${amD}mai là ${muc.ngan} (${ngay})`, muc.icon, 'Mai', `${amGon}${muc.ngan} ${ngayGon}`);
-    else veDem(badge, `${muc.icon} ${amD}<span class="tet-so">${con}</span> ngày nữa đến ${muc.ngan} (${ngay})`, muc.icon, `${con} ngày`, `${amGon}${muc.ngan} ${ngayGon}`);
+    const am = ngayAm > 0 ? `${ngayAm}/${tAm} ÂL` : '';
+    const amD = '', amGon = am ? `${ngayAm}/${tAm} · ` : '';   // ban dien thoai bo chu "Mung" cho vua o
+    const dau = am ? `<b>${am}</b> · ` : '';
+    if(con === 1) veDem(badge, `${muc.icon} ${dau}${muc.ngan} <b>ngày mai</b> (${ngay})`, muc.icon, 'Mai', `${amGon}${muc.ngan} ${ngayGon}`);
+    else veDem(badge, `${muc.icon} ${dau}${muc.ngan} còn <b>${con} ngày</b> (${ngay})`, muc.icon, `${con} ngày`, `${amGon}${muc.ngan} ${ngayGon}`);
   }
 }
 
@@ -1823,7 +1824,7 @@ function capNhatSuKien(){
   const ic = SU_KIEN.icon, ten = SU_KIEN.ten;
   if(con === 0) veDem(badge, `${ic} Hôm nay là ${ten}!`, ic, 'Hôm nay', ten + '!');
   else if(con === 1) veDem(badge, `${ic} Mai là ${ten}`, ic, 'Mai', ten);
-  else veDem(badge, `${ic} <span class="tet-so">${con}</span> ngày đến ${ten}`, ic, `${con} ngày`, ten);
+  else veDem(badge, `${ic} ${ten}: <b>${con} ngày</b>`, ic, `${con} ngày`, ten);
 }
 
 /* ---- O "lich da chot" (chi quan tri) ----
