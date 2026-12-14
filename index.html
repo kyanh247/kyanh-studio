@@ -22,8 +22,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com">
 <!-- 13/11: font tai khong chan man hinh (truoc day mang cham la trang trang cho toi khi tai xong font) -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Google+Sans+Flex:wght@400..700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Google+Sans+Flex:wght@400..700&display=swap" rel="stylesheet"></noscript>
 <!-- Tai truoc 3 goi Firebase song song ngay luc doc dau trang -->
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js">
@@ -45,9 +45,11 @@
     --muted: #8B8178; --gold: #B8956E; --gold-dark: #96724A;
     --line: rgba(139,129,120,0.2); --dark-1: #3D3530; --dark-2: #2A2420;
     --danger: #B0563C;
+    /* 15/12 Ky Anh thu: chu o duoi 3 o dem ngay dung Google Sans Flex (dau trang + 3 o van Montserrat). Muon tra lai: dat --font-ui = 'Montserrat' */
+    --font-ui: 'Google Sans Flex', 'Montserrat', sans-serif;
   }
   body {
-    font-family: 'Montserrat', sans-serif; background: var(--cream);
+    font-family: var(--font-ui); background: var(--cream);
     color: var(--ink); line-height: 1.7; padding-bottom: 5rem;
     -webkit-font-smoothing: antialiased;
   }
@@ -71,7 +73,7 @@
   /* 13/11: bo backdrop-filter (lam mo nen) — iPhone phai tinh lai moi khung hinh khi luot nen menu giat, "bay len" roi moi ve cho.
      Nen gan nhu dac + translate3d de Safari giu thanh menu tren lop rieng, dinh chat day man hinh. */
   .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 0.5rem; padding: 0 0.7rem calc(0.45rem + env(safe-area-inset-bottom)); background: rgba(250,249,247,0.98); border-top: 1px solid var(--line); transform: translate3d(0,0,0); -webkit-transform: translate3d(0,0,0); will-change: transform; }
-  .dock-item { position: relative; flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 0.18rem; padding: 0.45rem 0.3rem 0.4rem; background: none; border: none; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 0.63rem; font-weight: 500; letter-spacing: 0.04em; color: var(--muted); transition: color 0.2s ease; }
+  .dock-item { position: relative; flex: 1 1 0; max-width: 200px; display: flex; flex-direction: column; align-items: center; gap: 0.18rem; padding: 0.45rem 0.3rem 0.4rem; background: none; border: none; cursor: pointer; font-family: var(--font-ui); font-size: 0.63rem; font-weight: 500; letter-spacing: 0.04em; color: var(--muted); transition: color 0.2s ease; }
   /* Vach vang mong sat mep tren thanh dock, thay cho mang nen day */
   .dock-item::before { content: ""; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); width: 30px; height: 2px; border-radius: 0 0 2px 2px; background: transparent; transition: background 0.2s ease; }
   .dock-item svg { width: 20px; height: 20px; transition: stroke-width 0.2s ease; }
@@ -88,7 +90,7 @@
 
 
   .lc-loc-wrap { position: relative; flex: 0 1 17%; min-width: 0; display: flex; }
-  .lc-filter { flex: 1 1 auto; width: 100%; min-width: 0; text-overflow: ellipsis; padding: 0.8rem 2.2rem 0.8rem 0.9rem; font-size: 0.78rem; font-family: 'Montserrat', sans-serif; color: var(--ink); background-color: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: all 0.3s ease; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238B8178' d='M6 9L1 4h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; }
+  .lc-filter { flex: 1 1 auto; width: 100%; min-width: 0; text-overflow: ellipsis; padding: 0.8rem 2.2rem 0.8rem 0.9rem; font-size: 0.78rem; font-family: var(--font-ui); color: var(--ink); background-color: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; transition: all 0.3s ease; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238B8178' d='M6 9L1 4h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.85rem center; }
   .lc-filter:focus { outline: none; border-color: var(--gold); }
   .lc-filter.dang-loc { border-color: var(--gold); color: var(--gold-dark); font-weight: 600; background-image: none; }  /* dang loc: nut xoa thay cho mui ten */
 
@@ -100,7 +102,7 @@
      [tom tat theo mau]                                                         */
   .lc-sodo { margin: -0.3rem 0 0.9rem; padding: 0.5rem 0.75rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 0.72rem; color: var(--muted); }
   .lc-sodo-dau { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; min-height: 26px; }
-  .lc-sodo-nhan { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; font-family: 'Montserrat', sans-serif; font-size: 0.74rem; font-weight: 600; color: var(--ink-dark); padding: 0; background: none; border: none; cursor: pointer; text-align: left; }
+  .lc-sodo-nhan { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; font-family: var(--font-ui); font-size: 0.74rem; font-weight: 600; color: var(--ink-dark); padding: 0; background: none; border: none; cursor: pointer; text-align: left; }
   .lc-sodo-dang { font-weight: 600; color: var(--gold-dark); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lc-sodo-dang:empty, .lc-sodo:not(.dong) .lc-sodo-dang { display: none; }   /* dang mo thi so da nam trong o, khoi lap lai */
   .lc-sodo-nhan { white-space: nowrap; }
@@ -108,19 +110,19 @@
   .lc-sodo:not(.dong) .lc-sodo-mui { transform: rotate(180deg); }
   .lc-sodo.dong .lc-sodo-than { display: none; }
   .lc-sodo-than { display: grid; gap: 0.6rem; margin-top: 0.55rem; padding-top: 0.6rem; border-top: 1px dashed var(--line); }
-  .lc-sodo-dan { width: 100%; min-width: 0; padding: 0.5rem 0.7rem; font-family: 'Montserrat', sans-serif; font-size: 0.78rem; color: var(--ink-dark); background: #FFFDFA; border: 1px dashed rgba(184,149,110,0.55); border-radius: 8px; }
+  .lc-sodo-dan { width: 100%; min-width: 0; padding: 0.5rem 0.7rem; font-family: var(--font-ui); font-size: 0.78rem; color: var(--ink-dark); background: #FFFDFA; border: 1px dashed rgba(184,149,110,0.55); border-radius: 8px; }
   .lc-sodo-dan:focus { outline: none; border-style: solid; border-color: var(--gold); }
   .lc-sodo-dan::placeholder { color: #B5ADA4; }
   .lc-sodo-hang { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.6rem 1rem; flex-wrap: wrap; }
   .lc-sodo-o { flex: 1 1 340px; max-width: 460px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
   .lc-sodo-o label { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
   .lc-sodo-o label > span { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-align: center; }
-  .lc-sodo-o input { width: 100%; min-width: 0; padding: 0.45rem 0.2rem; font-family: 'Montserrat', sans-serif; font-size: 0.86rem; font-weight: 600; text-align: center; color: var(--ink-dark); background: #FFFDFA; border: 1px solid var(--line); border-radius: 8px; }
+  .lc-sodo-o input { width: 100%; min-width: 0; padding: 0.45rem 0.2rem; font-family: var(--font-ui); font-size: 0.86rem; font-weight: 600; text-align: center; color: var(--ink-dark); background: #FFFDFA; border: 1px solid var(--line); border-radius: 8px; }
   .lc-sodo-o input::placeholder { font-weight: 400; color: #C9C0B6; }
   .lc-sodo-o input:focus { outline: none; border-color: var(--gold); }
   .lc-sodo-loc { display: inline-flex; align-items: center; gap: 0.4rem; padding-bottom: 0.45rem; cursor: pointer; font-weight: 600; color: var(--ink); white-space: nowrap; }
   .lc-sodo-loc input { width: 16px; height: 16px; margin: 0; accent-color: var(--gold-dark); cursor: pointer; }
-  .lc-sodo-xoa { flex: none; padding: 0.22rem 0.75rem; font-family: 'Montserrat', sans-serif; font-size: 0.68rem; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; }
+  .lc-sodo-xoa { flex: none; padding: 0.22rem 0.75rem; font-family: var(--font-ui); font-size: 0.68rem; font-weight: 600; color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; }
   .lc-sodo-xoa:hover { border-color: var(--gold); color: var(--gold-dark); }
   .lc-sodo-xoa[hidden] { display: none; }
   /* Dong tom tat: moi mau mot vien nho, cung mau voi nhan tren the */
@@ -176,13 +178,13 @@
 
   /* Chip dang concept: bam truc tiep, khoi mo dropdown (Ky Anh 02/11) */
   .lc-dang-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin: 0 0 1rem; }   /* 12/12 Ky Anh: chip canh giua */
-  .lc-dang-chip { padding: 0.4rem 0.8rem; font-family: 'Montserrat', sans-serif; font-size: 0.72rem; font-weight: 500; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
+  .lc-dang-chip { padding: 0.4rem 0.8rem; font-family: var(--font-ui); font-size: 0.72rem; font-weight: 500; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; }
   .lc-dang-chip:hover { border-color: var(--gold); color: var(--gold-dark); }
   .lc-dang-chip.active { background: var(--gold); border-color: var(--gold); color: #fff; font-weight: 600; }
 
   /* ===== Tab Chot & Bao gia: 2 nut chuyen qua lai (02/11/2026) ===== */
   .cbg-tabs { display: flex; gap: 0.4rem; background: #F3EEE7; border-radius: 12px; padding: 0.3rem; margin-bottom: 1rem; }
-  .cbg-tab { flex: 1; padding: 0.6rem 0.5rem; font-family: 'Montserrat', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--muted); background: transparent; border: none; border-radius: 9px; cursor: pointer; transition: all 0.2s ease; }
+  .cbg-tab { flex: 1; padding: 0.6rem 0.5rem; font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; color: var(--muted); background: transparent; border: none; border-radius: 9px; cursor: pointer; transition: all 0.2s ease; }
   .cbg-tab:hover { color: var(--gold-dark); }
   .cbg-tab.active { background: #fff; color: var(--gold-dark); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   @media (max-width: 380px) { #viewBaoGia .cbg-tab { font-size: 0.74rem; padding: 0.5rem 0.2rem; } }
@@ -199,7 +201,7 @@
   .cho-bo { flex: none; border: 0; background: none; color: var(--muted); font-size: 0.72rem; cursor: pointer; padding: 0.2rem 0.3rem; }
   .cho-bo:hover { color: var(--gold-dark); }
   .nl-chon { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .nl-chon button { flex: 1 1 0; min-width: 0; padding: 0.55rem 0.4rem; font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid rgba(184,149,110,0.35); border-radius: 10px; cursor: pointer; transition: all 0.15s ease; }
+  .nl-chon button { flex: 1 1 0; min-width: 0; padding: 0.55rem 0.4rem; font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid rgba(184,149,110,0.35); border-radius: 10px; cursor: pointer; transition: all 0.15s ease; }
   .nl-chon button:hover { color: var(--gold-dark); border-color: var(--gold); }
   .nl-chon button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
   /* ===== Toi uu Chot lich & Bao gia (12/11): o nhap gon hon; may tinh rong chia 2 cot, tin nhan nam canh form ===== */
@@ -230,8 +232,8 @@
   .cl-group { border: 1px solid var(--line); border-radius: 12px; padding: 0.85rem 0.85rem 0.1rem; margin-bottom: 0.7rem; background: #FFFDFA; }
   .cl-group-dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
   .cl-group-dau b { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-dark); }
-  .cl-xoa { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.7rem; background: #fff; border: 1px solid rgba(176,86,60,0.35); border-radius: 20px; cursor: pointer; color: var(--danger); font-size: 0.68rem; font-weight: 600; font-family: 'Montserrat', sans-serif; }
-  .cl-them { width: 100%; padding: 0.7rem; margin-bottom: 0.4rem; background: #fff; border: 1px dashed var(--gold); border-radius: 10px; color: var(--gold-dark); font-family: 'Montserrat', sans-serif; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .cl-xoa { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.35rem 0.7rem; background: #fff; border: 1px solid rgba(176,86,60,0.35); border-radius: 20px; cursor: pointer; color: var(--danger); font-size: 0.68rem; font-weight: 600; font-family: var(--font-ui); }
+  .cl-them { width: 100%; padding: 0.7rem; margin-bottom: 0.4rem; background: #fff; border: 1px dashed var(--gold); border-radius: 10px; color: var(--gold-dark); font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600; cursor: pointer; }
   /* Anh luu y gui kem trong muc Chot lich */
   .cl-anh-ds { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-bottom: 1rem; }   /* 2 anh luon nam chung 1 hang, ke ca dien thoai (Ky Anh 02/11) */
   .cl-anh { position: relative; margin: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; transition: all 0.2s ease; }
@@ -239,7 +241,7 @@
   .cl-anh img { display: block; width: 100%; height: auto; cursor: pointer; }
   .cl-anh figcaption { padding: 0.5rem 0.6rem 0.4rem; font-size: 0.72rem; font-weight: 600; color: var(--muted); text-align: center; }
   .cl-anh-nut { display: flex; gap: 0.4rem; padding: 0 0.5rem 0.55rem; margin-top: auto; }
-  .cl-btn { flex: 1; padding: 0.42rem 0.3rem; font-family: 'Montserrat', sans-serif; font-size: 0.72rem; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.15s ease; border: 1px solid var(--gold); }
+  .cl-btn { flex: 1; padding: 0.42rem 0.3rem; font-family: var(--font-ui); font-size: 0.72rem; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.15s ease; border: 1px solid var(--gold); }
   .cl-btn-copy { background: var(--gold); color: #fff; }
   .cl-btn-copy:hover { background: var(--gold-dark); border-color: var(--gold-dark); }
   .cl-btn-tai { background: #fff; color: var(--gold-dark); }
@@ -255,7 +257,7 @@
   /* Lich chon ngay-gio (tong kem/vang) */
   .dtp-overlay { position: fixed; inset: 0; background: rgba(40,33,28,0.42); display: none; align-items: center; justify-content: center; z-index: 200; padding: 1rem; }
   .dtp-overlay.show { display: flex; }
-  .dtp { width: 320px; max-width: 100%; background: #fff; border-radius: 16px; padding: 1.1rem; box-shadow: 0 20px 50px rgba(0,0,0,0.25); font-family: 'Montserrat', sans-serif; }
+  .dtp { width: 320px; max-width: 100%; background: #fff; border-radius: 16px; padding: 1.1rem; box-shadow: 0 20px 50px rgba(0,0,0,0.25); font-family: var(--font-ui); }
   .dtp-dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.85rem; }
   .dtp-dau b { font-size: 0.92rem; font-weight: 700; color: var(--ink-dark); }
   .dtp-nav { display: flex; gap: 0.35rem; }
@@ -289,13 +291,13 @@
   .bq-con-dau { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem; }
   .bq-con-dau b { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold-dark); }
   /* Nut xoa concept: vien do nhat + thung rac, nhin la biet */
-  .bq-xoa { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem; background: #fff; border: 1px solid rgba(176,86,60,0.35); border-radius: 20px; cursor: pointer; color: var(--danger); font-size: 0.7rem; font-weight: 600; font-family: 'Montserrat', sans-serif; transition: all 0.2s ease; }
+  .bq-xoa { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.4rem 0.75rem; background: #fff; border: 1px solid rgba(176,86,60,0.35); border-radius: 20px; cursor: pointer; color: var(--danger); font-size: 0.7rem; font-weight: 600; font-family: var(--font-ui); transition: all 0.2s ease; }
   .bq-xoa svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
   .bq-xoa:hover { background: var(--danger); border-color: var(--danger); color: #fff; }
   .bq-xoa[hidden] { display: none; }
-  .bq-them { display: block; width: 100%; padding: 0.75rem; margin: 0 0 1rem; font-family: 'Montserrat', sans-serif; font-size: 0.74rem; font-weight: 600; color: var(--gold-dark); background: #fff; border: 1px dashed rgba(184,149,110,0.6); border-radius: 10px; cursor: pointer; }
+  .bq-them { display: block; width: 100%; padding: 0.75rem; margin: 0 0 1rem; font-family: var(--font-ui); font-size: 0.74rem; font-weight: 600; color: var(--gold-dark); background: #fff; border: 1px dashed rgba(184,149,110,0.6); border-radius: 10px; cursor: pointer; }
   .bq-them:hover { background: rgba(184,149,110,0.06); }
-  .bq-xem { width: 100%; min-height: 22rem; font-family: 'Montserrat', sans-serif; font-size: 0.8rem; line-height: 1.55; color: var(--ink); background: #FFFDFA; border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; resize: vertical; }
+  .bq-xem { width: 100%; min-height: 22rem; font-family: var(--font-ui); font-size: 0.8rem; line-height: 1.55; color: var(--ink); background: #FFFDFA; border: 1px solid var(--line); border-radius: 12px; padding: 0.9rem; resize: vertical; }
   .bq-nut { display: flex; gap: 0.6rem; margin-top: 0.8rem; }
   .bq-nut .btn-primary { flex: 1; }
   .bq-muc { font-size: 0.62rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin: 1.4rem 0 0.6rem; }
@@ -315,7 +317,7 @@
   #bqChonLuoi .lc-grid { grid-template-columns: repeat(3, 1fr); }
   @media (min-width: 640px) { #bqChonLuoi .lc-grid { grid-template-columns: repeat(5, 1fr); } }
   .bq-chip-ds { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-  .bq-chip { padding: 0.5rem 0.8rem; border: 1px solid var(--line); border-radius: 20px; background: #fff; font-family: 'Montserrat', sans-serif; font-size: 0.72rem; font-weight: 600; color: var(--ink); cursor: pointer; transition: all 0.2s ease; }
+  .bq-chip { padding: 0.5rem 0.8rem; border: 1px solid var(--line); border-radius: 20px; background: #fff; font-family: var(--font-ui); font-size: 0.72rem; font-weight: 600; color: var(--ink); cursor: pointer; transition: all 0.2s ease; }
   .bq-chip small { margin-left: 0.15rem; font-weight: 700; color: var(--gold-dark); }
   .bq-chip:hover { border-color: var(--gold); }
   .bq-chip[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
@@ -326,7 +328,7 @@
   .lk-head img { width: 62px; aspect-ratio: 2/3; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex-shrink: 0; }
   .lk-head b { display: block; font-size: 0.95rem; font-weight: 600; color: var(--ink-dark); line-height: 1.35; font-family: 'Playfair Display', serif; }
   .lk-head small { display: block; font-size: 0.7rem; color: var(--muted); margin-top: 0.2rem; }
-  .lk-btn { display: flex; align-items: center; gap: 0.8rem; width: 100%; text-align: left; padding: 0.85rem 0.95rem; margin-bottom: 0.55rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--ink-dark); transition: all 0.2s ease; }
+  .lk-btn { display: flex; align-items: center; gap: 0.8rem; width: 100%; text-align: left; padding: 0.85rem 0.95rem; margin-bottom: 0.55rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; color: var(--ink-dark); transition: all 0.2s ease; }
   .lk-btn:hover:not(.tat) { border-color: var(--gold); background: rgba(184,149,110,0.06); }
   .lk-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
   .lk-btn .lk-phu { margin-left: auto; font-size: 0.64rem; font-weight: 500; color: var(--muted); letter-spacing: 0.02em; }
@@ -360,7 +362,7 @@
   .lk-nhan { font-size: 0.58rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin: 1rem 0 0.5rem 0.2rem; }
   .lk-nhan:first-child { margin-top: 0; }
   .lk-hang { display: flex; gap: 0.5rem; margin-top: 1.1rem; padding-top: 0.95rem; border-top: 1px solid var(--line); }
-  .lk-ghim { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.8rem 0.7rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-size: 0.76rem; font-weight: 600; color: var(--ink-dark); transition: all 0.2s ease; }
+  .lk-ghim { flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.8rem 0.7rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-family: var(--font-ui); font-size: 0.76rem; font-weight: 600; color: var(--ink-dark); transition: all 0.2s ease; }
   .lk-ghim:hover { border-color: var(--gold); background: rgba(184,149,110,0.06); color: var(--gold-dark); }
   .lk-ghim svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; flex-shrink: 0; }
   .lk-ghim.dang-ghim { background: var(--gold); border-color: var(--gold); color: #fff; }
@@ -412,7 +414,7 @@
   .ka-sel-btn.lc-filter.dang-loc { padding-right: 2.4rem; }   /* chua cho cho nut x bo loc */
   .ka-sel-btn.lc-filter.dang-loc::after { display: none; }
   .ka-sel-btn.f-select { padding-right: 1rem; }
-  .ka-sel-menu { position: fixed; z-index: 450; display: none; min-width: 160px; max-height: 300px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(40,30,20,.18); padding: 6px; font-family: 'Montserrat', sans-serif; -webkit-overflow-scrolling: touch; }
+  .ka-sel-menu { position: fixed; z-index: 450; display: none; min-width: 160px; max-height: 300px; overflow-y: auto; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(40,30,20,.18); padding: 6px; font-family: var(--font-ui); -webkit-overflow-scrolling: touch; }
   .ka-sel-menu.open { display: block; }
   .ka-sel-opt { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0.75rem; border-radius: 6px; font-size: 0.8rem; color: var(--ink); cursor: pointer; white-space: nowrap; }
   .ka-sel-opt.active, .ka-sel-opt:hover { background: #F4EFE8; }
@@ -480,7 +482,7 @@
   .cl-chot-dv { color: var(--muted); }
   .cl-chot-2 { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; margin-top: 0.6rem; }
   .cl-chot-f { display: flex; align-items: center; gap: 0.4rem; font-size: 0.78rem; color: var(--muted); }
-  .cl-chot-ngay { font-family: 'Montserrat', sans-serif; font-size: 0.82rem; color: var(--ink); padding: 0.32rem 0.5rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .cl-chot-ngay { font-family: var(--font-ui); font-size: 0.82rem; color: var(--ink); padding: 0.32rem 0.5rem; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
   .cl-chot-ghi { font-size: 0.68rem; color: var(--muted); margin-top: 0.5rem; min-height: 0.9rem; }
   .cl-chot-ghi:not(:empty) { color: var(--gold-dark); }
 
@@ -508,7 +510,7 @@
   .toolbar { display: flex; gap: 0.6rem; margin-bottom: 1.1rem; }
   .search-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
   .search-wrap svg { position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--muted); pointer-events: none; }
-  .search-input { width: 100%; padding: 0.8rem 1rem 0.8rem 2.6rem; font-size: 0.86rem; font-family: 'Montserrat', sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; transition: all 0.3s ease; }
+  .search-input { width: 100%; padding: 0.8rem 1rem 0.8rem 2.6rem; font-size: 0.86rem; font-family: var(--font-ui); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px; transition: all 0.3s ease; }
   .search-input:focus { outline: none; border-color: var(--gold); }
 
   /* Chon so cot: hai o canh nhau, o dang dung to vang */
@@ -526,13 +528,13 @@
   .xoa-tim[hidden] { display: none; }
   .search-wrap .xoa-tim svg, .lc-loc-wrap .xoa-tim svg { position: static; transform: none; width: 13px; height: 13px; stroke: currentColor; }
 
-  .btn-add { display: none; align-items: center; gap: 0.45rem; padding: 0 1.25rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--gold); border: none; border-radius: 8px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s ease; white-space: nowrap; }
+  .btn-add { display: none; align-items: center; gap: 0.45rem; padding: 0 1.25rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--gold); border: none; border-radius: 8px; cursor: pointer; font-family: var(--font-ui); transition: all 0.3s ease; white-space: nowrap; }
   .btn-add.show { display: flex; }
   .btn-add:hover { background: var(--gold-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(184,149,110,0.3); }
   .btn-add svg { width: 14px; height: 14px; stroke: #fff; }
 
   .menu-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.85rem; }
-  .menu-tab { display: flex; align-items: center; gap: 0.45rem; padding: 0.58rem 1.1rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); background: transparent; border: 1px solid rgba(139,129,120,0.3); border-radius: 5px; cursor: pointer; transition: all 0.3s ease; font-family: 'Montserrat', sans-serif; }
+  .menu-tab { display: flex; align-items: center; gap: 0.45rem; padding: 0.58rem 1.1rem; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); background: transparent; border: 1px solid rgba(139,129,120,0.3); border-radius: 5px; cursor: pointer; transition: all 0.3s ease; font-family: var(--font-ui); }
   .menu-tab:hover { border-color: var(--gold); color: var(--gold-dark); }
   .menu-tab.active { background: var(--gold); border-color: var(--gold); color: #fff; }
   .menu-tab .count { font-size: 0.6rem; font-weight: 600; background: rgba(139,129,120,0.12); color: var(--muted); border-radius: 20px; padding: 0.05rem 0.5rem; letter-spacing: 0; }
@@ -540,7 +542,7 @@
 
   .sub-tabs { display: none; gap: 0.4rem; margin-bottom: 1rem; }
   .sub-tabs.show { display: flex; flex-wrap: wrap; }
-  .sub-tab { padding: 0.4rem 0.95rem; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.05em; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; transition: all 0.25s ease; font-family: 'Montserrat', sans-serif; }
+  .sub-tab { padding: 0.4rem 0.95rem; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.05em; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 20px; cursor: pointer; transition: all 0.25s ease; font-family: var(--font-ui); }
   .sub-tab:hover { border-color: var(--gold); color: var(--gold-dark); }
   .sub-tab.active { background: rgba(184,149,110,0.12); border-color: var(--gold); color: var(--gold-dark); font-weight: 600; }
 
@@ -569,7 +571,7 @@
   .clip-duoi:empty { display: none; }
   /* Bang xep hang tab Dung Nhieu */
   .xh-list { grid-column: 1/-1; display: flex; flex-direction: column; background: #fff; border: 1px solid rgba(139,129,120,0.15); border-radius: 12px; overflow: hidden; }
-  .xh-row { display: flex; align-items: center; gap: 0.85rem; width: 100%; padding: 0.8rem 1rem; background: transparent; border: none; border-bottom: 1px solid rgba(139,129,120,0.12); text-align: left; cursor: pointer; font-family: 'Montserrat', sans-serif; color: var(--dark-1); transition: background 0.2s ease; }
+  .xh-row { display: flex; align-items: center; gap: 0.85rem; width: 100%; padding: 0.8rem 1rem; background: transparent; border: none; border-bottom: 1px solid rgba(139,129,120,0.12); text-align: left; cursor: pointer; font-family: var(--font-ui); color: var(--dark-1); transition: background 0.2s ease; }
   .xh-row:last-child { border-bottom: none; }
   .xh-row:hover { background: #FFFDFA; }
   .xh-row.copied { background: rgba(184,149,110,0.12); }
@@ -581,13 +583,13 @@
   .xh-thanh { height: 4px; border-radius: 4px; background: rgba(139,129,120,0.12); overflow: hidden; margin-top: 0.15rem; }
   .xh-thanh i { display: block; height: 100%; border-radius: 4px; background: var(--gold); }
   .xh-so { flex: none; text-align: right; font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--gold-dark); line-height: 1; }
-  .xh-so small { display: block; font-family: 'Montserrat', sans-serif; font-size: 0.56rem; font-weight: 600; color: var(--muted); margin-top: 0.2rem; }
+  .xh-so small { display: block; font-family: var(--font-ui); font-size: 0.56rem; font-weight: 600; color: var(--muted); margin-top: 0.2rem; }
   /* Tab Thong ke — bieu do chi dung mot mau vang dong cua app; chu so luon la mau chu, khong to mau */
   .tk-khoi { margin-top: 1.6rem; }
   .tk-chon { justify-content: center; margin-bottom: 1rem; }
   .tk-chon .lc-loc-wrap { flex: 0 1 9.5rem; order: 0; }
   /* 14/12: nut mo trang Bao cao tong (Web + Quang cao + Reply) o tab moi — chi la 1 cai link, so lieu o trang dich (tu doi dang nhap) */
-  .tk-lien { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; flex: 0 0 auto; font-family: 'Montserrat', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--gold-dark); background: #fff; border: 1px solid rgba(184,149,110,0.4); border-radius: 10px; text-decoration: none; white-space: nowrap; }
+  .tk-lien { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; flex: 0 0 auto; font-family: var(--font-ui); font-size: 0.82rem; font-weight: 600; color: var(--gold-dark); background: #fff; border: 1px solid rgba(184,149,110,0.4); border-radius: 10px; text-decoration: none; white-space: nowrap; }
   .tk-lien:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
   .tk-o { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
   .tk-o > div { background: #fff; border: 1px solid rgba(139,129,120,0.15); border-radius: 12px; padding: 0.85rem 0.6rem 0.75rem; text-align: center; min-width: 0; }
@@ -595,7 +597,7 @@
   .tk-o span { display: block; margin-top: 0.3rem; font-size: 0.58rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
   .tk-o small { display: block; margin-top: 0.15rem; font-size: 0.62rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tk-the { background: #fff; border: 1px solid rgba(139,129,120,0.15); border-radius: 12px; padding: 1rem 1rem 0.8rem; }
-  .tk-xem-het { display: block; width: 100%; margin-top: 0.6rem; padding: 0.7rem; font-family: 'Montserrat', sans-serif; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; color: var(--gold-dark); background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: all 0.2s ease; }
+  .tk-xem-het { display: block; width: 100%; margin-top: 0.6rem; padding: 0.7rem; font-family: var(--font-ui); font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; color: var(--gold-dark); background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; transition: all 0.2s ease; }
   .tk-xem-het:hover { border-color: var(--gold); background: rgba(184,149,110,0.06); }
   .tk-ghi-chu { text-align: center; font-size: 0.66rem; color: var(--muted); margin-top: 0.9rem; }
   .tk-trong { padding: 1.4rem 1rem; text-align: center; font-size: 0.78rem; color: var(--muted); background: #fff; border: 1px dashed var(--line); border-radius: 12px; }
@@ -628,7 +630,7 @@
   .ct-so span { font-size: 0.7rem; color: var(--muted); }
   .ct-bieu { background: #fff; border: 1px solid rgba(139,129,120,0.15); border-radius: 12px; padding: 0.6rem 0.5rem 0.3rem; }
   .ct-bieu svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
-  .ct-bieu text { font-family: 'Montserrat', sans-serif; font-size: 10px; fill: var(--muted); }
+  .ct-bieu text { font-family: var(--font-ui); font-size: 10px; fill: var(--muted); }
   .ct-luoi { stroke: rgba(139,129,120,0.18); stroke-width: 1; }
   .ct-duong { fill: none; stroke: var(--gold-dark); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
   .ct-nen { fill: var(--gold); opacity: 0.14; }
@@ -684,7 +686,7 @@
     .tk-hai .tk-xem-het { font-size: 0.6rem; padding: 0.6rem 0.3rem; }
     .tk-hai .tk-trong { padding: 1rem 0.6rem; font-size: 0.68rem; }
   }
-  .tk-hai h4 { font-family: 'Montserrat', sans-serif; font-size: 0.6rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.75rem; }
+  .tk-hai h4 { font-family: var(--font-ui); font-size: 0.6rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.75rem; }
   .tk-meo { position: fixed; z-index: 80; padding: 0.35rem 0.6rem; background: var(--ink-dark); color: #fff; font-size: 0.66rem; border-radius: 6px; pointer-events: none; white-space: nowrap; transform: translate(-50%, -130%); }
   .tk-meo[hidden] { display: none; }
   .xh-anh { flex: none; width: 34px; aspect-ratio: 2/3; object-fit: cover; border-radius: 5px; border: 1px solid var(--line); background: #EFEAE3; }
@@ -698,7 +700,7 @@
   .fill-group-title { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-dark); }
   .fill-group-del { width: 24px; height: 24px; border-radius: 50%; border: none; background: rgba(176,86,60,0.1); color: var(--danger); font-size: 1rem; line-height: 1; cursor: pointer; transition: all 0.2s ease; }
   .fill-group-del:hover { background: var(--danger); color: #fff; }
-  .fill-add { width: 100%; padding: 0.7rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; color: var(--gold-dark); background: rgba(184,149,110,0.08); border: 1px dashed var(--gold); border-radius: 8px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.25s ease; }
+  .fill-add { width: 100%; padding: 0.7rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; color: var(--gold-dark); background: rgba(184,149,110,0.08); border: 1px dashed var(--gold); border-radius: 8px; cursor: pointer; font-family: var(--font-ui); transition: all 0.25s ease; }
   .fill-add:hover { background: rgba(184,149,110,0.16); }
 
   .empty { grid-column: 1/-1; text-align: center; padding: 3rem 1rem; color: var(--muted); font-size: 0.84rem; }
@@ -711,7 +713,7 @@
   .opt-overlay { display: none; position: fixed; inset: 0; z-index: 90; }
   .opt-overlay.show { display: block; }
   .opt-menu { position: absolute; min-width: 200px; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); overflow: hidden; z-index: 91; }
-  .opt-item { display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.7rem 1rem; border: none; background: none; font-size: 0.78rem; font-family: 'Montserrat', sans-serif; color: var(--ink); cursor: pointer; text-align: left; transition: background 0.15s; }
+  .opt-item { display: flex; align-items: center; gap: 0.65rem; width: 100%; padding: 0.7rem 1rem; border: none; background: none; font-size: 0.78rem; font-family: var(--font-ui); color: var(--ink); cursor: pointer; text-align: left; transition: background 0.15s; }
   .opt-item:hover { background: rgba(184,149,110,0.08); }
   .opt-item.danger { color: var(--danger); }
   .opt-item svg { width: 15px; height: 15px; stroke: currentColor; flex-shrink: 0; }
@@ -720,7 +722,7 @@
 
   .modal-overlay { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(42,36,32,0.55); align-items: flex-end; justify-content: center; }   /* bo blur cho nhe may */
   .modal-overlay.show { display: flex; }
-  .chon-loai { display: flex; align-items: flex-start; gap: 0.85rem; width: 100%; text-align: left; padding: 1rem; margin-bottom: 0.7rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.25s ease; }
+  .chon-loai { display: flex; align-items: flex-start; gap: 0.85rem; width: 100%; text-align: left; padding: 1rem; margin-bottom: 0.7rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-family: var(--font-ui); transition: all 0.25s ease; }
   .chon-loai:hover { border-color: var(--gold); background: rgba(184,149,110,0.05); }
   .chon-loai-icon { font-size: 1.4rem; line-height: 1.2; flex-shrink: 0; }
   .chon-loai-text { display: block; }
@@ -737,7 +739,7 @@
   .f-group { margin-bottom: 0.95rem; }
   .f-label { display: block; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); margin-bottom: 0.4rem; }
   .f-label .req { color: var(--gold); }
-  .f-input, .f-select, .f-textarea { width: 100%; padding: 0.8rem 1rem; font-size: 0.86rem; font-family: 'Montserrat', sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; transition: all 0.3s ease; }
+  .f-input, .f-select, .f-textarea { width: 100%; padding: 0.8rem 1rem; font-size: 0.86rem; font-family: var(--font-ui); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; transition: all 0.3s ease; }
   .f-textarea { min-height: 130px; resize: vertical; line-height: 1.7; }
   #fContent { height: clamp(180px, calc(90vh - 500px), 560px); }   /* o Noi dung cao theo man hinh */
   /* O chon anh: input that nam trong suot phu len khung, bam / keo tha / Tab van nhu cu */
@@ -759,7 +761,7 @@
   .img-preview { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
   .btn-remove-img { position: absolute; top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(26,26,26,0.65); color: #fff; cursor: pointer; font-size: 0.9rem; line-height: 1; }
   .modal-actions { display: flex; gap: 0.7rem; margin-top: 1.3rem; }
-  .btn-primary, .btn-ghost { flex: 1; padding: 0.9rem 1rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s ease; }
+  .btn-primary, .btn-ghost { flex: 1; padding: 0.9rem 1rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; border-radius: 6px; cursor: pointer; font-family: var(--font-ui); transition: all 0.3s ease; }
   .btn-primary { background: var(--gold); color: #fff; border: none; }
   .btn-primary:hover { background: var(--gold-dark); }
   .btn-primary:disabled { opacity: 0.55; cursor: default; }
@@ -782,19 +784,19 @@
   .khoa-mat svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
   .khoa-loi { min-height: 1.15rem; margin: 0.55rem 0 0.35rem; font-size: 0.74rem; line-height: 1.5; color: var(--danger); }
   .khoa-nut { width: 100%; height: 48px; flex: none; padding: 0; }
-  .khoa-qt { margin-top: 1.4rem; padding: 0.5rem 0.8rem; background: none; border: none; font-family: 'Montserrat', sans-serif; font-size: 0.7rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .khoa-qt { margin-top: 1.4rem; padding: 0.5rem 0.8rem; background: none; border: none; font-family: var(--font-ui); font-size: 0.7rem; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   .khoa-qt:hover { color: var(--gold-dark); }
 
   .pin-modal { max-width: 360px; text-align: center; }
   .pin-modal h3 { margin-bottom: 0.5rem; }
   .pin-modal p { font-size: 0.78rem; color: var(--muted); margin-bottom: 1.2rem; }
-  .pin-input { width: 100%; padding: 0.9rem; font-size: 1.3rem; text-align: center; letter-spacing: 0.5em; font-family: 'Montserrat', sans-serif; color: var(--ink-dark); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+  .pin-input { width: 100%; padding: 0.9rem; font-size: 1.3rem; text-align: center; letter-spacing: 0.5em; font-family: var(--font-ui); color: var(--ink-dark); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
   .pin-input:focus { outline: none; border-color: var(--gold); }
   .pin-err { font-size: 0.74rem; color: var(--danger); margin-top: 0.6rem; min-height: 1rem; }
   /* Mẫu có nhiều bản: mỗi bản một ô xem trước + nút copy riêng */
   .fill-ver { margin-bottom: 1.1rem; padding: 0.85rem; background: rgba(139,129,120,0.05); border: 1px solid var(--line); border-radius: 8px; }
   .fill-ver .f-textarea { min-height: 150px; margin-bottom: 0.6rem; }
-  .fill-ver-copy { width: 100%; padding: 0.6rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; background: var(--gold); border: none; border-radius: 6px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: background 0.25s ease; }
+  .fill-ver-copy { width: 100%; padding: 0.6rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: #fff; background: var(--gold); border: none; border-radius: 6px; cursor: pointer; font-family: var(--font-ui); transition: background 0.25s ease; }
   .fill-ver-copy:hover { background: var(--gold-dark); }
   .fill-ver-copy.done { background: var(--dark-1); }
 
@@ -829,6 +831,8 @@
     .clip-card { padding: 0.6rem 0.5rem; }
   }
   button:focus-visible, .clip-card:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  button, input, textarea, select { font-family: inherit; }   /* nut/o nhap chua khai bao font thi theo trang, khong roi ve Arial cua trinh duyet */
+  .app-header, .app-header *, .tet-bar, .tet-bar * { font-family: 'Montserrat', sans-serif; }
 </style>
 </head>
 <body>
