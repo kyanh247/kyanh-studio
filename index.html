@@ -85,6 +85,15 @@
   /* Chua san chieu cao 2 dong cho moi muc -> chu dai nhu "Chot & Bao Gia" khi IN DAM xuong 2 dong
      cung khong lam o cao them, khoi nhay (Ky Anh 02/11) */
   .dock-item span { display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1; min-height: 1.1em; white-space: nowrap; }
+  /* 15/12 Ky Anh: thanh duoi tu gon nhu tab iPhone — cuon xuong thi an chu, chi con icon; cuon len / ve dau trang thi hien lai chu.
+     Chi ap dung tren dien thoai/may bang (<=760px), may tinh giu nguyen. */
+  .dock-item span { transition: max-height 0.22s ease, opacity 0.18s ease, margin 0.22s ease; }
+  .dock-item, .dock { transition: padding 0.22s ease, color 0.2s ease; }
+  @media (max-width: 760px) {
+    .dock.gon .dock-item span { max-height: 0; min-height: 0; opacity: 0; margin-top: -0.18rem; overflow: hidden; }
+    .dock.gon .dock-item { padding-top: 0.55rem; padding-bottom: 0.5rem; }
+    .dock.gon .dock-item svg { width: 22px; height: 22px; }
+  }
   .dock-item.active::before { background: var(--gold); }
   .dock-item.active svg { stroke-width: 2.3; }
 
@@ -3178,6 +3187,22 @@ function doiView(v){
   tkMeo.hidden=true;
 }
 document.querySelectorAll('.dock-item').forEach(b=>b.onclick=()=>doiView(b.dataset.view));
+/* Thanh duoi tu gon khi cuon xuong, hien lai khi cuon len (kieu tab iPhone). Nguong nho de khong nhay khi rung tay. */
+(function(){
+  const dock = $('dock'); if(!dock) return;
+  let yCu = scrollY, cho = false;
+  const xet = ()=>{
+    cho = false;
+    const y = Math.max(0, scrollY), d = y - yCu;
+    if(y < 24) dock.classList.remove('gon');            // ve dau trang: luon day du
+    else if(d > 10) dock.classList.add('gon');          // cuon xuong
+    else if(d < -8) dock.classList.remove('gon');       // cuon len
+    if(Math.abs(d) > 8 || y < 24) yCu = y;
+  };
+  addEventListener('scroll', ()=>{ if(!cho){ cho = true; requestAnimationFrame(xet); } }, { passive: true });
+  /* doi tab (Rep nhanh / Concept / ...) thi ve lai day du cho de nhin ten tab */
+  document.querySelectorAll('.dock-item').forEach(b=>b.addEventListener('click', ()=>{ dock.classList.remove('gon'); yCu = scrollY; }));
+})();
 
 /* ================= Thong ke ================= */
 /* Concept dem theo TEN (concept tu sheet khong co ma rieng): "Sea & Soul #1" -> "c-sea-soul-1" */
