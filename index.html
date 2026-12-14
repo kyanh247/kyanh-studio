@@ -1762,7 +1762,7 @@ function capNhatTet(){
   const con = Math.round((tetTiep - hnay)/86400000);
   bar.hidden = false;
   if(con <= 1) veDem(badge, '🌸 Ngày mai là Tết!', '🌸', 'Ngày mai', 'là Tết');
-  else veDem(badge, `🌸 Còn <span class="tet-so">${con}</span> ngày nữa đến Tết`, '🌸', `${con} ngày`, 'đến Tết');
+  else veDem(badge, `🌸 <span class="tet-so">${con}</span> ngày nữa Tết`, '🌸', `${con} ngày`, 'đến Tết');   // 15/12 Ky Anh: rut gon
 }
 
 /* ---- Dem nguoc ngay cung Mung 1 / Ram (15 am lich) — Ky Anh nho 30/11/2026 ----
@@ -1782,13 +1782,15 @@ function capNhatCung(){
   if(!bar || !badge) return;
   const vn = new Date(Date.now() + 7*3600*1000);
   const hnay = Date.UTC(vn.getUTCFullYear(), vn.getUTCMonth(), vn.getUTCDate());
-  let dau = AL_DAU, muc = null;
+  let dau = AL_DAU, muc = null, ngayAm = 0;   // ngayAm = hom nay la mung may (am lich), 15/12 Ky Anh them
   for(let i = 0; i < AL_THANG.length; i++){
     const ram = dau + 14*86400000;
+    const dai = (AL_DAI[i] === '1' ? 30 : 29) * 86400000;
+    if(hnay >= dau && hnay < dau + dai) ngayAm = Math.round((hnay - dau)/86400000) + 1;
     if(dau >= hnay){ muc = { ngay: dau, ngan: 'Mùng 1', ten: 'Mùng 1 ' + tenThangAm(AL_THANG[i]), tet: AL_THANG[i] === '1', icon: '🌙' }; break; }
     if(ram >= hnay){ muc = { ngay: ram, ngan: 'Rằm', ten: 'Rằm ' + tenThangAm(AL_THANG[i]), icon: '🌕' }; break; }
     if(i >= AL_DAI.length) break;
-    dau += (AL_DAI[i] === '1' ? 30 : 29) * 86400000;
+    dau += dai;
   }
   if(!muc || muc.tet){ bar.hidden = true; return; }
   const con = Math.round((muc.ngay - hnay)/86400000);
@@ -1797,8 +1799,11 @@ function capNhatCung(){
   bar.hidden = false;
   badge.classList.toggle('tet-vui', con === 0);
   if(con === 0) veDem(badge, `${muc.icon} Hôm nay ${muc.ten}`, muc.icon, 'Hôm nay', muc.ngan);
-  else if(con === 1) veDem(badge, `${muc.icon} Mai là ${muc.ten} (${ngay})`, muc.icon, 'Mai', `${muc.ngan} · ${ngayGon}`);
-  else veDem(badge, `${muc.icon} Còn <span class="tet-so">${con}</span> ngày đến ${muc.ten} (${ngay})`, muc.icon, `${con} ngày`, `${muc.ngan} · ${ngayGon}`);
+  else {
+    const hom = ngayAm > 0 ? `Hôm nay mùng ${ngayAm} · ` : '', homGon = ngayAm > 0 ? `Mùng ${ngayAm} · ` : '';
+    if(con === 1) veDem(badge, `${muc.icon} ${hom}mai là ${muc.ten} (${ngay})`, muc.icon, 'Mai', `${homGon}${muc.ngan} ${ngayGon}`);
+    else veDem(badge, `${muc.icon} ${hom}còn <span class="tet-so">${con}</span> ngày đến ${muc.ten} (${ngay})`, muc.icon, `${con} ngày`, `${homGon}${muc.ngan} ${ngayGon}`);
+  }
 }
 
 /* ---- Dem nguoc su kien rieng (Ky Anh nho 30/11/2026). Qua ngay thi tu an. ---- */
