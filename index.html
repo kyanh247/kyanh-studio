@@ -586,6 +586,9 @@
   .tk-khoi { margin-top: 1.6rem; }
   .tk-chon { justify-content: center; margin-bottom: 1rem; }
   .tk-chon .lc-loc-wrap { flex: 0 1 9.5rem; order: 0; }
+  /* 14/12: nut mo trang Bao cao tong (Web + Quang cao + Reply) o tab moi — chi la 1 cai link, so lieu o trang dich (tu doi dang nhap) */
+  .tk-lien { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 1rem; flex: 0 0 auto; font-family: 'Montserrat', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--gold-dark); background: #fff; border: 1px solid rgba(184,149,110,0.4); border-radius: 10px; text-decoration: none; white-space: nowrap; }
+  .tk-lien:hover { background: var(--gold); border-color: var(--gold); color: #fff; }
   .tk-o { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
   .tk-o > div { background: #fff; border: 1px solid rgba(139,129,120,0.15); border-radius: 12px; padding: 0.85rem 0.6rem 0.75rem; text-align: center; min-width: 0; }
   .tk-o b { display: block; font-family: 'Playfair Display', serif; font-size: 1.55rem; font-weight: 700; color: var(--ink-dark); line-height: 1.1; }
@@ -1117,6 +1120,7 @@
     <div class="toolbar tk-chon">
       <div class="lc-loc-wrap"><select class="lc-filter" id="tkThangChon" title="Chọn tháng"></select></div>
       <div class="lc-loc-wrap"><select class="lc-filter" id="tkNamChon" title="Chọn năm"></select></div>
+      <a class="tk-lien" id="tkBaoCaoTong" href="#" target="_blank" rel="noopener" hidden>Báo cáo tổng ↗</a>
     </div>
     <main id="tkNoiDung"></main>
   </div>
@@ -3294,6 +3298,9 @@ function veChiTiet(){
   ganChiSo(hop, bd, tong, 'lượt copy' + (tu ? ` · từ ${tu} đến hôm nay` : ''));
 }
 
+/* 14/12 (phien Ads): link trang Bao cao tong. De trong thi nut an; Ky Anh duyet trang roi phien Ads gui link that, dien vao day. Chi hien khi la admin (tab Report chi admin thay). */
+const BAO_CAO_TONG_URL = '';
+if(BAO_CAO_TONG_URL){ const a = $('tkBaoCaoTong'); a.href = BAO_CAO_TONG_URL; a.hidden = false; }
 function renderThongKe(){
   const ym=tkYm(), du=tkDu[ym], nay=new Date(), laThangNay = ym===maNgay(nay).slice(2,9);
   const tenThang=`tháng ${tkChon.m}/${tkChon.y}`;
