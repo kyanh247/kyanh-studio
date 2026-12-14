@@ -3299,10 +3299,9 @@ function veChiTiet(){
 }
 
 /* 14/12 (phien Ads): link trang Bao cao tong. De trong thi nut an; Ky Anh duyet trang roi phien Ads gui link that, dien vao day. Chi hien khi la admin (tab Report chi admin thay). */
-const BAO_CAO_TONG_URL = '';
-/* Chay o localhost thi tro toi ban thu tren may (Ky Anh xem thu 14/12). Tren web that van an cho toi khi co link that. */
-const BAO_CAO_TONG_THU = ['localhost','127.0.0.1'].includes(location.hostname) ? 'http://localhost:8798/bao-cao-gop/bao-cao-gop.html' : '';
-if(BAO_CAO_TONG_URL || BAO_CAO_TONG_THU){ const a = $('tkBaoCaoTong'); a.href = BAO_CAO_TONG_URL || BAO_CAO_TONG_THU; a.hidden = false; }
+/* 15/12 (phien Ads): link that trang Bao cao tong (Apps Script, quyen xem 'Chi minh toi' = kyanh247, nguoi la bi day ra trang dang nhap Google; mo duoc ca tren dien thoai khi da dang nhap). Reply chi giu link, khong nhung, khong chua so lieu. */
+const BAO_CAO_TONG_URL = 'https://script.google.com/macros/s/AKfycbxZIq1izCRVeLY0jpmnfZEQ35gBwdL0TFlNeC9Qx-DmbPhY0OT5f0yUH0OndDLNS4Sd/exec?ky=gop';
+{ const a = $('tkBaoCaoTong'); a.href = BAO_CAO_TONG_URL; a.hidden = false; }
 function renderThongKe(){
   const ym=tkYm(), du=tkDu[ym], nay=new Date(), laThangNay = ym===maNgay(nay).slice(2,9);
   const tenThang=`tháng ${tkChon.m}/${tkChon.y}`;
