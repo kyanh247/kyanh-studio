@@ -216,14 +216,14 @@
   /* Nut "+ Them concept" xanh la nhat, chu xanh dam (Ky Anh chot 12/11) */
   #viewBaoGia .cl-them, #viewBaoGia #bqThemCon { background: #CBE2C3; border: 1px solid #9FC496; color: #2E5B34; font-weight: 700; }
   #viewBaoGia .cl-them:hover, #viewBaoGia #bqThemCon:hover { background: #BBD8B1; border-color: #8BB581; }
-  #viewBaoGia .bq-xem { min-height: 16rem; font-size: 0.78rem; padding: 0.75rem; }
+  #viewBaoGia .bq-xem { min-height: 20rem; font-size: 0.78rem; padding: 0.75rem; }
   #viewBaoGia .cl-toc-phim { margin-bottom: 0.2rem; }
   @media (min-width: 760px) {
     .cbg-2cot { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 0 1rem; align-items: start; }
     .cbg-cot { min-width: 0; }
     .cbg-cot-tin { position: sticky; top: 0.75rem; }   /* cuon form dai thi tin nhan van dung yen ben phai */
     #viewBaoGia .cbg-cot-tin .bq-muc { margin-top: 0.15rem; }
-    #viewBaoGia .cbg-cot-tin .bq-xem { min-height: 26rem; }
+    #viewBaoGia .cbg-cot-tin .bq-xem { min-height: 30rem; }   /* 14/12 Ky Anh: khung tin nhan dai them chut */
     .cl-anh-ds { grid-template-columns: repeat(3, 1fr); }   /* anh gui kem 3 cot cho do choan */
   }
   /* Nhom mot concept trong form chot lich */
@@ -4233,8 +4233,10 @@ function clBind(){
   if(gt) gt.oninput = ()=>{ chamNghin(gt); clCapNhat(); };
 }
 let clConLai = '';
+/* 14/12 Ky Anh: tren dien thoai khung "Tin nhan gui khach" tu dai theo noi dung (khong phai cuon trong khung); may tinh giu khung co dinh */
+function clVuaTin(){ const o = $('clXem'); if(!o) return; if(innerWidth < 760 && o.offsetParent){ o.style.height = 'auto'; o.style.height = (o.scrollHeight + 6) + 'px'; } else o.style.height = ''; }   // dang an (tab khac) thi de CSS lo
 function clCapNhat(){
-  clDatTong(); $('clXem').value = clTin();
+  clDatTong(); $('clXem').value = clTin(); clVuaTin();
   const gto = $('clGiamTayO'); if(gto) gto.hidden = $('clGiamKieu')?.value !== 'tay';
   // O "Con lai" trong form: hien so app tu tinh (truoc day luon "—")
   const cl = $('clFields').querySelector(`[data-auto="${AUTO_REMAIN_LABEL}"]`);
@@ -4322,6 +4324,8 @@ function clTin(){
   return doiXung(final.replace(/\n{3,}/g,'\n\n').trim());
 }
 $('clTocPhim').onchange = clCapNhat;
+$('clXem').addEventListener('input', clVuaTin);
+addEventListener('resize', clVuaTin);
 /* Bam Chi/Ban o tab nao cung doi ca 3 tab (Chot lich, Bao gia, Nhac lich) cho dong bo */
 function chonXung(v){ datXung(v); if(clState) clCapNhat(); if($('bqXem').value) bqCapNhat(); if($('nlXem').value) nlCapNhat(); }
 ['clXung','bqXung'].forEach(id=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>chonXung(b.dataset.v)));
@@ -4565,7 +4569,7 @@ function cbgChon(which){
   $('cbgBaoGia').hidden = which!=='baogia';
   $('cbgNhac').hidden = which!=='nhac';
   document.querySelectorAll('.cbg-tab').forEach(b=>b.classList.toggle('active', b.dataset.cbg===which));
-  if(chot){ if(!clState) clMo(); if(isAdmin && !clChotTay && clChotKey && clChotKey !== clNgayVN()) clChotTai(); }
+  if(chot){ if(!clState) clMo(); clVuaTin(); if(isAdmin && !clChotTay && clChotKey && clChotKey !== clNgayVN()) clChotTai(); }
   else if(which==='nhac'){ if(!$('nlXem').value) nlCapNhat(); }   // giu chu Ky Anh sua tay khi chuyen tab qua lai
   else bqMo();
 }
