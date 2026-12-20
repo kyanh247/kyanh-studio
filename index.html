@@ -4731,10 +4731,14 @@ function veSizeLk(c){
   const canh = !canNhac ? '' : g.gian.length ? 'Đồ có ghi giãn / nới, có thể vẫn mặc được. Xem dòng in đậm.'
     : g.khong.length ? 'Đồ ghi không co giãn, nên chọn bộ khác hoặc thử trước.'
     : 'Đồ chưa ghi giãn / nới, nên thử trước khi chốt.';
+  /* Do doi (20/12 Ky Anh): tu 2 "Set ..." tro len thi bao ket qua TUNG set, khong chi set hop nhat */
+  const dongKq = (r, ten='') => `<small class="lk-size-kq sd-${r.muc}">${esc(ten + nhanSize(ten ? { ...r, size:'' } : r))}${r.lech.length?' — '+esc(r.lech.join(', ')):''}</small>`;
+  const doDoi = sd && sd.ds.length > 1 && sd.ds.every(s=>/^Set /.test(s.nhan));
+  const kqDong = !kq || kq.muc==='chua' ? '' : doDoi ? sd.ds.map(s=>dongKq(soSize({ ...sd, ds:[s] }, soDoKhach()), s.nhan + ': ')).join('') : dongKq(kq);
   return `<small class="lk-size">📏 ${dongs.length ? 'Số đo đồ' : 'Chưa có size'}</small>`
     + dongs.map(d=>`<small class="lk-size-dong">${esc(d)}</small>`).join('')
     + String(c.ghiSize||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`<small class="lk-size-dong lk-size-ghi${noiBat.has(x)?' noi-bat':''}">📝 ${esc(x)}</small>`).join('')
-    + (kq && kq.muc!=='chua' ? `<small class="lk-size-kq sd-${kq.muc}">${esc(nhanSize(kq))}${kq.lech.length?' — '+esc(kq.lech.join(', ')):''}</small>` : '')
+    + kqDong
     + (canh ? `<small class="lk-size-canh">⚠ ${canh}</small>` : '');
 }
 /* Hang "Gui kem" trong khung chon link (22/11, Ky Anh xin): cau phi toc phim + thong tin coc & nhan anh.
