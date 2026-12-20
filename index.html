@@ -2303,7 +2303,7 @@ function docKhoang(s){
   if(/-\s*$/.test(t)) return { tu:so[0], den:null };          // "80-"
   return { tu:so[0], den:so[0] };
 }
-const SIZE_NHAN = /(?:^|[\n\/•])\s*[•*\-–]?\s*(XXXL|XXL|3XL|2XL|XL|XS|S|M|L)\s*(?:[:：]|(?=\s+\d))/g;   // "M:" hoac "M 85-87/..." (chu hoa)
+const SIZE_NHAN = /(?:^|[\n\/•])\s*[•*\-–]?\s*(?:(XXXL|XXL|3XL|2XL|XL|XS|S|M|L)\s*(?:[:：]|(?=\s+\d))|([Ss][Ee][Tt] +[^\n:：\/•]{1,16}?)\s*[:：])/g;   // "M:", "M 85-87/..." (chu hoa) hoac "Set vàng:" (do doi, 20/12)
 /* Mot vong: "80-85" = khoang; "tối đa 92" = chi gioi han tren; 1 so tran "92" = so do bo do (con cho rong toi SIZE_RONG_OK) */
 function docVong(p){
   const t = String(p||'').trim(); if(!t) return null;
@@ -2338,7 +2338,7 @@ function docSizeDo(size, cao, nang){
   if(nhanTim.length){
     nhanTim.forEach((m,i)=>{
       const dau = m.index + m[0].length, cuoi = i+1<nhanTim.length ? nhanTim[i+1].index : goc.length;
-      ds.push(docKhoiSize(m[1].replace(/\s+/g,'').replace(/^free.*$/i,'Free'), goc.slice(dau, cuoi)));
+      ds.push(docKhoiSize(m[1] || m[2].replace(/\s+/g,' ').replace(/^set/i,'Set').trim(), goc.slice(dau, cuoi)));
     });
   } else if(goc) ds.push(docKhoiSize('', goc));
   const ds2 = ds.filter(s=>s.v.some(Boolean) || s.cao || s.nang);
@@ -2395,7 +2395,7 @@ function soSize(sd, kh){
 }
 function nhanSize(kq){
   if(!kq) return '';
-  const sz = kq.size ? ` size ${kq.size}` : '';
+  const sz = kq.size ? (/^Set /.test(kq.size) ? ` ${kq.size.replace('Set','set')}` : ` size ${kq.size}`) : '';
   if(kq.muc==='vua')   return `✓ Vừa${sz}`;
   if(kq.muc==='kep')   return `📎 Mặc được${sz} · cần kẹp`;
   if(kq.muc==='sat')   return `⚠ Sát${sz}`;
