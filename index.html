@@ -3216,6 +3216,10 @@ function doiView(v){
   tkMeo.hidden=true;
 }
 document.querySelectorAll('.dock-item').forEach(b=>b.onclick=()=>doiView(b.dataset.view));
+/* Mo thang tab Concept bang dia chi reply.kyanh.studio/#concept (app chat nhanh dung). Doi hash khi dang mo cung chay. */
+function theoHash(){ if(location.hash.toLowerCase()==='#concept') doiView('link'); }
+addEventListener('hashchange', theoHash);
+setTimeout(theoHash,0);   // doi module chay het (con nhieu bien khai bao phia sau) roi moi chuyen tab
 /* Thanh duoi tu gon khi cuon xuong, hien lai khi cuon len (kieu tab iPhone). Nguong nho de khong nhay khi rung tay. */
 (function(){
   const dock = $('dock'); if(!dock) return;
